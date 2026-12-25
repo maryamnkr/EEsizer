@@ -1,106 +1,93 @@
-# EEsizer: LLM-based AI Agent for Sizing of Analog and Mixed Signal Circuit
+# EEsizer: reproduction and operating-point feedback study (CS877 Deliverable 3, release `d3-final`)
 
-## Introduction
+Maryam Naseem Khan (Reg. No. 624372), NUST SEECS, CS877 Artificial Intelligence and Machine Learning.
 
-This project introduces an LLM-based AI agent designed to assist with sizing in analog and mixed-signal (AMS) circuit design. By integrating large language models (LLMs) with Ngspice simulation, custom data analysis functions, and employing prompt engineering strategies, the agent effectively optimizes circuits to meet specified performance metrics.
-The tool takes as input a SPICE-based netlist and natural language performance specifications, and outputs both an iterative optimization process and the final optimized netlist. You can visualize and track the optimization history and verify the robustness of the final design using the provided variation test. Multiple LLMs are supported and can be selected by the user.
+This repository reproduces **EEsizer** (C. Liu and D. Chitnis, "EEsizer: LLM-Based AI Agent for Sizing of Analog and Mixed Signal Circuit", *IEEE TCAS-I*, vol. 73, no. 6, 2026, doi:10.1109/TCSI.2025.3646359; original code: https://github.com/eelab-dev/EEsizer). It then tests whether richer operating-point (OP) feedback helps the agent when a small, free language model is used.
 
-## Key Features
+**Status: partially reproduced.** With Gemini 3.6 Flash the agent reaches the paper's success rate (10/10) but needs more iterations (7.7 vs. about 1.5 reported). The paper's own model (Gemini 2.0 Flash) has been retired.
 
-1. AI-assisted sizing: Get LLM-generated suggestions for transistor dimensions based on input specifications
-2. SPICE-compatible output: Generates netlists compatible with popular circuit simulators ngspice.
-3. Simulation in-loop: Achieved by LLM function calling. All the functions are pre-defined in the agent.
-4. Performance-aware iterative optimization: Considers the required key AMS metrics during sizing. Result history is also used to provide a highly relevant context to enable effective in-context learning.
+## Main findings (details in `paper/CS877_624372_MaryamNaseemKhan.pdf`)
 
-## Getting Started
+| Finding | Evidence |
+|---|---|
+| Model size decides success: 10/10 (Gemini 3.6 Flash) vs. 2/10 (Gemini 3.5 Flash-Lite), same task and prompts, p < 0.001 | Table I, Fig. 3 |
+| Structured OP feedback raises small-model success from 2/10 to 5/10 (direction) and 6/10 (target window) and cuts LLM calls per successful design from 264 to 59; not yet significant (p = 0.17) | Tables I, II, IV; Figs. 1, 4 |
+| Prompt wording does not matter (neutral prompts 1/6 vs. 2/10) | Tables I, V |
+| On the OTA the agent succeeds (3/12) where Bayesian optimisation and random search fail (0/20), p = 0.04 | Table I, Fig. 1 |
+| The reference OP check cannot detect triode; the bandwidth metric is undefined at negative gain | Section IV-H |
 
-### Available Metrics
-| Metric            | Description                          | Target Example        | Units  |
-|-------------------|--------------------------------------|-----------------------|--------|
-| `ac_gain`         | Small-signal voltage gain            | `>60`                 | dB     |
-| `tran_gain`       | Large-signal transient gain          | `>55`                 | dB     |
-| `phase_margin`    | Stability margin                     | `>60`                 | °      |
-| `power`           | Total power consumption              | `<0.002`                  | W     |
-| `THD`             | Total harmonic distortion            | `<-26`                  | dB      |
-| `CMRR`            | Common-mode rejection ratio          | `>80`                 | dB     |
-| `output_swing`    | Maximum output voltage range         | `>1.5`                | V      |
-| `offset`          | Input-referred offset voltage        | `<0.005`                  | V     |
-| `ICMR`            | Input common-mode range              | `>1.5`                | V      |
-| `bandwidth`       | -3dB bandwidth                       | `>10000`                | Hz    |
-| `unity_bandwidth` | Unity-gain bandwidth                 | `>20000`                | Hz    |
-
-### Available Circuits(please find in [netlist](/initial_circuit_netlist))
-| Circuit                       | Description                                               | Number of Transistors |
-|-------------------------------|-----------------------------------------------------------|-----------------------|
-| `R_load.cir`                  | Basic amplifier with resistor load                        | `1`                   |
-| `diode_load.cir`              | Basic amplifier with diode connected load                 | `2`                   |
-| `inverter.cir`                | Inverter                                                  | `2`                   |
-| `nand.cir`                    | Nand gate                                                 | `4`                   |
-| `osc3.cir`                    | 3 Stages Ring Oscillator                                  | `6`                   |
-| `ota.cir`                     | 5 transistor OTA with buffer output                       | `7`                   |
-| `telescope_cascode.cir`       | Telescope cascode amplifier                               | `9`                   |
-| `xor.cir`                     | XOR gate                                                  | `12`                  |
-| `complementary_classAB_opamp.cir` | Complementary input stage and class AB output stage opamp | `20`                  |
-
-
-### Basic Usage 
-1. Choose a LLM model from [Claude 3 family](/agent_test_claude/agent_claude3.5.ipynb), [GPT 4o](/agent_test_gpt/agent_4o.ipynb) and [4o mini](/agent_test_gpt/agent_4omini.ipynb), and [gemini 2.0](/agent_test_gemini/gemini_2.0.ipynb) are available in the corresponding folder. 
-Please add your api key and url in .env use the format below:
-```
-API_URL="your url"
-API_KEY=your api
-```
-2. Find a netlist in [available netlist](/initial_circuit_netlist) or prepare your own circuit netlist (SPICE format) and load it to netlist input:
-```
-with open('../initial_circuit_netlist/complementary_classAB_opamp.cir', 'r') as f:
-    netlist = f.read() 
-```
-or copy and paste it to variable 'netlist'.
-
-3. Specify your performance constraints from available metrics and input to 'User input' block and input to variable:
-```
-tasks_generation_question = "This is a circuit netlist, optimize this circuit with ... "
-```
-4. Run the LLM-sizing tool and get the results.
-5. Further verify the circuit by a variation test in [variation](/variation)
-
-## Example 
-
-**Model**: [Gemini 2.0 lite](/agent_test_gemini/gemini_2.0.ipynb)
-
-**User input**:    
-```
-
-tasks_generation_question = "This is a circuit netlist, optimize this circuit with a output swing above 1.7V, input offset smaller than 0.001V, input common mode range bigger than 1.6, ac gain and transient gain above 60dB, unity bandwidth above 10000000Hz, phase margin bigger than 50 degree, power smaller than 0.05W, cmrr bigger than 100dB and thd small than -26dB"
+## Repository layout
 
 ```
+make_results.py                 regenerates every table and figure from the raw files
+raw_data/EEsizer_logs/          raw result files (do not edit)
+  d3/attempts_d3.csv            one row per agent run, free-tier models (48 runs)
+  d3/iterations_<condition>.csv one row per iteration of every run (gain, BW, PM, checks, full netlist)
+  d3/baselines_d3.csv           Bayesian optimisation and random search, 10 seeds per circuit
+  d3/*_attemptNN.log            full LLM conversation and simulator output of each run
+  d3/preparation.log            the agent's preparation step for each circuit
+  attempts_summary_paid.csv     reproduction runs with Gemini 3.6 Flash (10 runs)
+  attempts_summary_novelty.csv  OP feedback v1 runs with Gemini 3.6 Flash (18 runs)
+  *.log, iterations*.csv        logs of those earlier runs
+results/                        output of make_results.py (tables as .csv and .tex, figures as .pdf and .png)
+notebooks/                      Colab notebooks that produced the raw data
+paper/                          Results and Discussion (LaTeX source, figures, PDF)
+manuscript_plan/                one-page manuscript plan
+```
 
-**Netlist**: [Complemention classAB opamp](/initial_circuit_netlist/complementary_classAB_opamp.cir)
+## How to regenerate every number
 
-### Model Output:
+Requirements: Python 3.9+ with `pandas numpy scipy matplotlib` (`pip install pandas numpy scipy matplotlib`). No API key or simulator is needed: the script reads only the raw files.
 
-**Output netlist**: [Optimized netlist](/variation/a5.cir)
+Run all commands from the repository root.
 
-**Result history**:
+**Everything at once:**
 
-![Optimization results for the opamp.](/figures/rail-to-rail-process.png)
+```bash
+python make_results.py --logs raw_data/EEsizer_logs --out results
+```
 
-### Variation Results:
+**One item at a time:**
 
-![Variation results.](/figures/monte-carlo-10var.png) 
+| Item in the report | Command | Output file(s) in `results/` |
+|---|---|---|
+| Table I, main results | `python make_results.py --logs raw_data/EEsizer_logs --out results --only table1` | `table1_main_results.csv/.tex` |
+| Table II, statistical tests | `python make_results.py --logs raw_data/EEsizer_logs --out results --only table2` | `table2_significance.csv/.tex` |
+| Table III, literature comparison | none (qualitative table written by hand in `paper/main.tex`) | – |
+| Table IV, cost per successful design | `python make_results.py --logs raw_data/EEsizer_logs --out results --only table5` | `table5_cost_per_success.csv/.tex` |
+| Table V, failure categories and stability | `python make_results.py --logs raw_data/EEsizer_logs --out results --only table4` | `table4_diagnostics.csv/.tex`, `run_diagnostics.csv` |
+| Fig. 1, success rates | `python make_results.py --logs raw_data/EEsizer_logs --out results --only fig1` | `fig1_success_rate.pdf/.png` |
+| Fig. 2, iterations to success | `python make_results.py --logs raw_data/EEsizer_logs --out results --only fig2` | `fig2_iterations.pdf/.png` |
+| Fig. 3, effect of model size | `python make_results.py --logs raw_data/EEsizer_logs --out results --only fig5` | `fig5_model_size.pdf/.png` |
+| Fig. 4, cost per successful design | `python make_results.py --logs raw_data/EEsizer_logs --out results --only fig4` | `fig4_cost.pdf/.png` |
+| Fig. 5, gain trajectories | `python make_results.py --logs raw_data/EEsizer_logs --out results --only fig3` | `fig3_gain_trajectories.pdf/.png` |
+| Per-run failure list (supplementary) | `python make_results.py --logs raw_data/EEsizer_logs --out results --only table3` | `table3_failures.csv/.tex` |
 
-## Evaluation of LLMs
+The script file names follow the order in which they were created, while the paper numbers its figures and tables by where they appear. The table above maps one to the other.
 
-We evaluated the performance of different LLMs to assess their applicability and optimization effectiveness across seven basic circuits. 
+A few numbers in the text come from small one-off calculations rather than from a table:
+- The pooled tests and the model-by-feedback interaction test (Table II, last rows) use the success counts in Table I. The pooled tests use `scipy.stats.fisher_exact`. The interaction test is a Wald test on Haldane-corrected log odds ratios.
+- Counts quoted in Section IV-G (devices flagged by the OP check, share of iterations passing each specification, negative-gain designs passing the bandwidth check) come from `raw_data/EEsizer_logs/d3/iterations_*.csv` and the `*_attemptNN.log` files.
 
-![Performance comparison of different LLMs](/figures/performance-new.png) 
+## How to rerun the experiments (needs a free Gemini API key)
 
-# Publication
+1. Open `notebooks/EEsizer_D3_experiments.ipynb` in Google Colab.
+2. Add your key under **Secrets** with the name `GEMINI_API_KEY`. Never paste a key into a cell.
+3. Run the cells in order. Cell 2 chooses the circuits, models, feedback modes and number of runs. Cell 8b runs the queue and resumes automatically after a quota pause. Cell 10 runs Bayesian optimisation and random search.
+4. Results are written to `EEsizer_logs/d3/` on Google Drive. Copy that folder to `raw_data/` and run `make_results.py`.
 
-This work is published in [IEEE TCAS I](https://ieeexplore.ieee.org/abstract/document/11318860), and the preprint is available on [Arxiv](https://arxiv.org/pdf/2509.25510). Please cite below for reference: 
+The free tier allows about 500 requests per model per day, which is enough for about 10 runs. The 3.6 Flash runs used the earlier notebooks `EEsizer_Rload_Gemini_v2.ipynb` (reproduction) and `EEsizer_Rload_Gemini_v3_novelty.ipynb` (OP feedback v1) on the paid tier.
 
-_Chang Liu and Danial Chitnis, "EEsizer: Llm-based ai agent for sizing of analog and mixed signal circuit." IEEE Transactions on Circuits and Systems I: Regular Papers, Dec 2025._
+## Experimental settings (summary)
 
-# Acknowledgements 
+- **Circuits** (from the original repository): R-load common-source amplifier (targets 20 dB, 1 MHz, 60°) and 5T-OTA with source-follower output (40 dB, 1 MHz, 60°). Both use the 180 nm model and ngspice.
+- **Success**: every specification within 5% of its target, and the authors' OP check passes. This is the authors' criterion, kept unchanged.
+- **Budget**: at most 20 iterations or simulations per run for every method.
+- **Feedback modes**: `flag` (authors), `op_direction` (OP feedback v1), `op_window` (OP feedback v2: 0.10 V ≤ Vov ≤ 0.20 V, Vds − Vdsat ≥ 0.10 V). **Prompt modes**: `authors`, `neutral`.
+- **Repetitions**: 10 runs per main R-load condition, 6 for the others. BO and random search use seeds 0–9.
 
-This work was made possible by Peter Denyer's PhD Scholarship at The University of Edinburgh.
+## Known issues in the reference code (see Section IV-H)
+
+- The OP check tests only `vgs - vth < 0` and therefore cannot detect triode operation.
+- When the gain never exceeds 0 dB, the bandwidth function returns the end of the sweep (10 GHz) and the design passes the bandwidth specification.
+- The released Gemini notebook uses the op-amp prompts and code path rather than the per-circuit setup described in the paper.
