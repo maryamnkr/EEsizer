@@ -1,0 +1,6 @@
+circuit,model,method,success_vs_baseline,fisher_p,iterations_vs_baseline,mannwhitney_p
+5T-OTA,gemini-3.1-flash-lite,OP feedback v2 (target window),2/6 vs 1/6,1.0,16.0 vs 3.0,
+R-load amplifier,gemini-3.5-flash-lite,"EEsizer, neutral prompts",1/6 vs 2/10,1.0,10.0 vs 8.0,
+R-load amplifier,gemini-3.5-flash-lite,OP feedback v1 (direction),5/10 vs 2/10,0.34984520123839014,7.2 vs 8.0,0.8450784982367989
+R-load amplifier,gemini-3.5-flash-lite,OP feedback v2 (target window),6/10 vs 2/10,0.16980233388902116,6.3 vs 8.0,1.0
+R-load amplifier,gemini-3.6-flash,OP feedback v1 (direction),14/18 vs 10/10,0.2652014652014652,9.0 vs 7.7,0.44474909639254323

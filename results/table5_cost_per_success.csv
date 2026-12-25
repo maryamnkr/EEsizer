@@ -1,0 +1,7 @@
+circuit,method,success,llm_calls_per_success,tokens_per_success_k,cost_per_success_usd,minutes_per_success
+R-load amplifier,EEsizer (authors' feedback),2/10,264.0,566.897,0.4177,39.55166666666666
+R-load amplifier,"EEsizer, neutral prompts",1/6,330.0,705.091,0.5322,50.151666666666664
+R-load amplifier,OP feedback v1 (direction),5/10,81.6,199.8246,0.13338,12.195666666666668
+R-load amplifier,OP feedback v2 (target window),6/10,59.0,160.73733333333334,0.1075,9.70722222222222
+5T-OTA,EEsizer (authors' feedback),1/6,309.0,1066.938,0.7971,44.86
+5T-OTA,OP feedback v2 (target window),2/6,168.0,1075.2445,0.58705,24.175833333333333

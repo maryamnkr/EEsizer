@@ -1,0 +1,32 @@
+circuit,method,attempt,still_failing_at_end,final_gain_dB,best_gain_dB,simulation_failures
+R-load amplifier,EEsizer (authors' feedback),1,gain,16.838430459229144,17.568631217492428,0
+R-load amplifier,"EEsizer, neutral prompts",1,gain,7.732370686981596,18.295593605527,0
+5T-OTA,EEsizer (authors' feedback),1,"gain, bandwidth, operating point",36.139358764470686,48.59406399541911,1
+5T-OTA,OP feedback v2 (target window),1,"gain, bandwidth, operating point",37.86426748211749,42.43630732064956,0
+R-load amplifier,OP feedback v2 (target window),2,gain,-9.80371137047708,18.539099671072865,0
+R-load amplifier,"EEsizer, neutral prompts",2,gain,-35.99865845404006,18.522497488122244,0
+5T-OTA,EEsizer (authors' feedback),2,"gain, bandwidth, operating point",36.35023707105117,41.17012563709204,0
+R-load amplifier,EEsizer (authors' feedback),3,gain,-37.6630813397986,-15.679302003156268,0
+R-load amplifier,OP feedback v2 (target window),3,gain,18.37291596478282,18.37291596478282,0
+R-load amplifier,"EEsizer, neutral prompts",3,gain,5.237550367325082,18.02813447857469,0
+R-load amplifier,OP feedback v1 (direction),3,gain,17.62939297230382,17.908263917980662,0
+5T-OTA,EEsizer (authors' feedback),3,"gain, bandwidth, operating point",37.72348381650259,42.02185861212777,0
+5T-OTA,OP feedback v2 (target window),3,"gain, bandwidth, operating point",36.67962117092109,48.334256151906686,0
+R-load amplifier,EEsizer (authors' feedback),4,operating point,22.46671863674161,22.46671863674161,0
+R-load amplifier,OP feedback v2 (target window),4,gain,17.057688865499113,17.347381974049107,0
+R-load amplifier,"EEsizer, neutral prompts",4,gain,-21.70968025460491,15.891722621282558,0
+5T-OTA,OP feedback v2 (target window),4,"gain, bandwidth, operating point",35.50959581138551,41.37587824381896,1
+R-load amplifier,EEsizer (authors' feedback),5,gain,0.8917937141915817,15.576719628005964,0
+R-load amplifier,"EEsizer, neutral prompts",5,gain,-92.16784039288056,-8.8798331200816,0
+R-load amplifier,OP feedback v1 (direction),5,gain,15.96083987030891,17.350966443234253,0
+5T-OTA,EEsizer (authors' feedback),5,"gain, bandwidth, operating point",24.24413750925782,40.15887996226997,0
+R-load amplifier,EEsizer (authors' feedback),6,gain,-116.80707663803658,18.52558168815542,0
+5T-OTA,EEsizer (authors' feedback),6,"bandwidth, operating point",41.45251612032632,41.45251612032632,0
+5T-OTA,OP feedback v2 (target window),6,"gain, bandwidth, operating point",36.14010731775292,41.15380937263537,0
+R-load amplifier,EEsizer (authors' feedback),7,"gain, operating point",6.239736311266768,18.646762619776126,0
+R-load amplifier,EEsizer (authors' feedback),8,gain,14.396276300991282,21.91158222253054,0
+R-load amplifier,OP feedback v1 (direction),8,gain,17.170273096042497,18.6963524033445,0
+R-load amplifier,OP feedback v2 (target window),9,gain,9.303431654658308,18.175065484840896,0
+R-load amplifier,OP feedback v1 (direction),9,gain,15.589026824540133,15.589026824540133,0
+R-load amplifier,EEsizer (authors' feedback),10,gain,-13.392842933601107,-11.664249661449889,0
+R-load amplifier,OP feedback v1 (direction),10,operating point,19.210554668943395,19.210554668943395,0

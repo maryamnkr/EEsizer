@@ -1,0 +1,49 @@
+circuit,method,attempt,converged,category,op_fail_fraction,gain_met_op_failed_iters,best_gain_dB,final_gain_dB,drop_best_to_final_dB,gain_std_dB,vin_direction_reversals
+5T-OTA,EEsizer (authors' feedback),1,False,"gain met, OP check failed",1.0,8,48.59406399541911,36.139358764470686,12.454705230948427,6.092741799693521,0
+5T-OTA,EEsizer (authors' feedback),2,False,"gain met, OP check failed",1.0,3,41.17012563709204,36.35023707105117,4.8198885660408735,4.612720297905799,0
+5T-OTA,EEsizer (authors' feedback),3,False,"gain met, OP check failed",1.0,6,42.02185861212777,37.72348381650259,4.298374795625179,3.3669553753628207,0
+5T-OTA,EEsizer (authors' feedback),4,True,success,0.0,0,39.285691089909335,39.285691089909335,0.0,3.272159143421568,0
+5T-OTA,EEsizer (authors' feedback),5,False,"gain met, OP check failed",1.0,2,40.15887996226997,24.24413750925782,15.914742453012153,6.501624551478045,0
+5T-OTA,EEsizer (authors' feedback),6,False,"gain met, OP check failed",1.0,10,41.45251612032632,41.45251612032632,0.0,2.0498989503243945,0
+5T-OTA,OP feedback v2 (target window),1,False,"gain met, OP check failed",1.0,9,42.43630732064956,37.86426748211749,4.572039838532071,5.196215367833682,0
+5T-OTA,OP feedback v2 (target window),2,True,success,0.4166666666666667,1,40.55023191817799,40.55023191817799,0.0,2.5139336920337003,0
+5T-OTA,OP feedback v2 (target window),3,False,"gain met, OP check failed",1.0,8,48.334256151906686,36.67962117092109,11.654634980985598,5.631671068942465,0
+5T-OTA,OP feedback v2 (target window),4,False,"gain met, OP check failed",1.0,7,41.37587824381896,35.50959581138551,5.866282432433451,4.4752658272899755,0
+5T-OTA,OP feedback v2 (target window),5,True,success,0.8,7,39.54056954483229,39.48888108098642,0.05168846384587056,4.91073208300828,0
+5T-OTA,OP feedback v2 (target window),6,False,"gain met, OP check failed",1.0,11,41.15380937263537,36.14010731775292,5.013702054882451,5.155148931688552,0
+R-load amplifier,EEsizer (authors' feedback),1,False,near miss (gain plateau),0.0,0,17.568631217492428,16.838430459229144,0.7302007582632832,19.689078896793482,9
+R-load amplifier,EEsizer (authors' feedback),2,True,success,0.0,0,19.38681020099819,19.38681020099819,0.0,27.109592976196286,3
+R-load amplifier,EEsizer (authors' feedback),3,False,far from target,0.0,0,-15.679302003156268,-37.6630813397986,21.983779336642336,13.184349773006472,10
+R-load amplifier,EEsizer (authors' feedback),4,False,"gain met, OP check failed",0.2,4,22.46671863674161,22.46671863674161,0.0,13.02751349637683,6
+R-load amplifier,EEsizer (authors' feedback),5,False,near miss (gain plateau),0.0,0,15.576719628005964,0.8917937141915817,14.684925913814382,18.709512801185987,10
+R-load amplifier,EEsizer (authors' feedback),6,False,near miss (gain plateau),0.3,0,18.52558168815542,-116.80707663803658,135.332658326192,38.31327724570065,12
+R-load amplifier,EEsizer (authors' feedback),7,False,near miss (gain plateau),0.2,0,18.646762619776126,6.239736311266768,12.407026308509359,12.854559727402343,6
+R-load amplifier,EEsizer (authors' feedback),8,False,"gain met, OP check failed",0.55,10,21.91158222253054,14.396276300991282,7.515305921539259,8.708496673029291,10
+R-load amplifier,EEsizer (authors' feedback),9,True,success,0.0,0,20.427232685689702,20.427232685689702,0.0,2.2716762375570085,0
+R-load amplifier,EEsizer (authors' feedback),10,False,far from target,0.0,0,-11.664249661449889,-13.392842933601107,1.728593272151219,26.216032061445254,13
+R-load amplifier,"EEsizer, neutral prompts",1,False,near miss (gain plateau),0.25,0,18.295593605527,7.732370686981596,10.563222918545403,14.85221244902849,11
+R-load amplifier,"EEsizer, neutral prompts",2,False,near miss (gain plateau),0.15,0,18.522497488122244,-35.99865845404006,54.52115594216231,16.658383444304356,8
+R-load amplifier,"EEsizer, neutral prompts",3,False,near miss (gain plateau),0.05,0,18.02813447857469,5.237550367325082,12.790584111249608,26.4015889753949,7
+R-load amplifier,"EEsizer, neutral prompts",4,False,near miss (gain plateau),0.05,0,15.891722621282558,-21.70968025460491,37.601402875887466,34.93261811510258,7
+R-load amplifier,"EEsizer, neutral prompts",5,False,far from target,0.0,0,-8.8798331200816,-92.16784039288056,83.28800727279896,37.01968286981759,10
+R-load amplifier,"EEsizer, neutral prompts",6,True,success,0.0,0,24.188619569457984,24.188619569457984,0.0,32.68245505632835,3
+R-load amplifier,OP feedback v1 (direction),1,True,success,0.2,0,22.95119173776297,22.95119173776297,0.0,10.433150869469285,1
+R-load amplifier,OP feedback v1 (direction),2,True,success,0.16666666666666666,0,19.112657811962265,19.112657811962265,0.0,18.774831727020114,1
+R-load amplifier,OP feedback v1 (direction),3,False,near miss (gain plateau),0.05,0,17.908263917980662,17.62939297230382,0.278870945676843,7.137600599733837,4
+R-load amplifier,OP feedback v1 (direction),4,True,success,0.25,2,19.27456167340291,19.27456167340291,0.0,9.314032401626667,11
+R-load amplifier,OP feedback v1 (direction),5,False,near miss (gain plateau),0.05,0,17.350966443234253,15.96083987030891,1.3901265729253431,8.796582247354312,6
+R-load amplifier,OP feedback v1 (direction),6,True,success,0.4,0,21.098094533082744,21.098094533082744,0.0,11.367663814021624,1
+R-load amplifier,OP feedback v1 (direction),7,True,success,0.25,0,22.96769024045691,22.96769024045691,0.0,11.255750906743431,1
+R-load amplifier,OP feedback v1 (direction),8,False,near miss (gain plateau),0.1,0,18.6963524033445,17.170273096042497,1.5260793073020018,5.441928424654168,6
+R-load amplifier,OP feedback v1 (direction),9,False,near miss (gain plateau),0.05,0,15.589026824540133,15.589026824540133,0.0,8.04593542795009,2
+R-load amplifier,OP feedback v1 (direction),10,False,"gain met, OP check failed",0.1,1,19.210554668943395,19.210554668943395,0.0,9.139745919091233,6
+R-load amplifier,OP feedback v2 (target window),1,True,success,0.21428571428571427,0,20.148896190804955,20.148896190804955,0.0,13.622579731393051,8
+R-load amplifier,OP feedback v2 (target window),2,False,near miss (gain plateau),0.1,0,18.539099671072865,-9.80371137047708,28.342811041549943,13.392281019283045,12
+R-load amplifier,OP feedback v2 (target window),3,False,near miss (gain plateau),0.15,0,18.37291596478282,18.37291596478282,0.0,9.343341270613754,12
+R-load amplifier,OP feedback v2 (target window),4,False,near miss (gain plateau),0.05,0,17.347381974049107,17.057688865499113,0.28969310854999364,11.675490504267959,13
+R-load amplifier,OP feedback v2 (target window),5,True,success,0.3333333333333333,0,19.889573612290047,19.889573612290047,0.0,13.52064696339857,2
+R-load amplifier,OP feedback v2 (target window),6,True,success,0.3333333333333333,0,19.71611444772949,19.71611444772949,0.0,14.872535540135075,1
+R-load amplifier,OP feedback v2 (target window),7,True,success,0.16666666666666666,0,19.075600419468305,19.075600419468305,0.0,12.502729540815812,2
+R-load amplifier,OP feedback v2 (target window),8,True,success,0.1111111111111111,0,19.01435525329349,19.01435525329349,0.0,14.919781113043872,3
+R-load amplifier,OP feedback v2 (target window),9,False,near miss (gain plateau),0.1,0,18.175065484840896,9.303431654658308,8.871633830182589,11.38774760368671,12
+R-load amplifier,OP feedback v2 (target window),10,True,success,0.3333333333333333,0,22.14164149686981,22.14164149686981,0.0,19.297581978553353,1

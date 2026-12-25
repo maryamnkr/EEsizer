@@ -1,0 +1,7 @@
+circuit,method,runs,success,near_miss,gain_met_op_failed,far_from_target,op_fail_iter_pct,gain_std_dB,median_drop_failed_runs_dB,vin_reversals
+R-load amplifier,EEsizer (authors' feedback),10,2,4,2,2,12.5,18.00840898886936,9.961166115024309,7.9
+R-load amplifier,"EEsizer, neutral prompts",6,1,4,0,1,8.333333333333332,27.09115681832938,37.601402875887466,7.666666666666667
+R-load amplifier,OP feedback v1 (direction),10,5,4,1,0,16.166666666666668,9.970722233766475,0.278870945676843,3.9
+R-load amplifier,OP feedback v2 (target window),10,6,4,0,0,18.92063492063492,13.45347152651912,4.580663469366291,6.6
+5T-OTA,EEsizer (authors' feedback),6,1,0,5,0,83.33333333333334,4.316016686364358,4.8198885660408735,0.0
+5T-OTA,OP feedback v2 (target window),6,2,0,4,0,86.94444444444444,4.647161161799443,5.439992243657951,0.0

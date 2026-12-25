@@ -1,0 +1,13 @@
+circuit,model,method,runs,success,success_rate,success_ci95,iterations_mean,iterations_std,llm_calls_mean,llm_calls_std,tokens_per_run,cost_if_paid_usd_per_run,minutes_per_run
+5T-OTA,gemini-3.1-flash-lite,EEsizer (authors' feedback),6,1/6,0.16666666666666666,"[0.03, 0.56]",3.0,,51.5,20.820662813657012,177823.0,0.13285,7.476666666666666
+5T-OTA,gemini-3.1-flash-lite,OP feedback v2 (target window),6,2/6,0.3333333333333333,"[0.10, 0.70]",16.0,5.656854249492381,56.0,9.797958971132712,358414.8333333333,0.19568333333333332,8.05861111111111
+5T-OTA,none,Bayesian optimisation,10,0/10,0.0,"[0.00, 0.28]",,,0.0,0.0,0.0,0.0,0.30798333333333333
+5T-OTA,none,Random search,10,0/10,0.0,"[0.00, 0.28]",,,0.0,0.0,0.0,0.0,0.005483333333333332
+R-load amplifier,gemini-3.5-flash-lite,EEsizer (authors' feedback),10,2/10,0.2,"[0.06, 0.51]",8.0,8.48528137423857,52.8,17.389652095427326,113379.4,0.08354,7.910333333333333
+R-load amplifier,gemini-3.5-flash-lite,"EEsizer, neutral prompts",6,1/6,0.16666666666666666,"[0.03, 0.56]",10.0,,55.0,12.24744871391589,117515.16666666667,0.0887,8.358611111111111
+R-load amplifier,gemini-3.5-flash-lite,OP feedback v1 (direction),10,5/10,0.5,"[0.24, 0.76]",7.2,4.969909455915671,40.8,22.547727158186035,99912.3,0.06669,6.097833333333333
+R-load amplifier,gemini-3.5-flash-lite,OP feedback v2 (target window),10,6/10,0.6,"[0.31, 0.83]",6.333333333333333,4.457203906785808,35.4,23.400854685246006,96442.4,0.0645,5.824333333333332
+R-load amplifier,gemini-3.6-flash,EEsizer (authors' feedback),10,10/10,1.0,"[0.72, 1.00]",7.7,5.3343748982946035,23.1,16.00312469488381,,0.10511,
+R-load amplifier,gemini-3.6-flash,OP feedback v1 (direction),18,14/18,0.7777777777777778,"[0.55, 0.91]",9.0,4.640954808922571,34.333333333333336,18.642140750587252,,0.1749888888888889,
+R-load amplifier,none,Bayesian optimisation,10,5/10,0.5,"[0.24, 0.76]",12.8,4.816637831516918,0.0,0.0,0.0,0.0,0.15220000000000003
+R-load amplifier,none,Random search,10,3/10,0.3,"[0.11, 0.60]",5.333333333333333,5.8594652770823155,0.0,0.0,0.0,0.0,0.0035833333333333338
