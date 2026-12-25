@@ -1,0 +1,2691 @@
+
+######## opfb_batch1 attempt 9 started 2026-11-26 01:53:15 PKT | model gemini-3.6-flash ########
+
+---------------------- attempt 9 | iter = 1 | 2026-11-26 01:53:17 PKT ----------------------
+**Step 1: Parameter Difference Analysis**
+- Current parameter settings in netlist:
+  - Transistor M1 (Common-Source / Input Transistor): $W = 1\mu\text{m}$, $L = 90\text{nm}$.
+  - Load Resistor R1: $50\text{k}\Omega$.
+  - DC Bias Voltage ($V_{in}$): $0.3\text{V}$.
+- Operating Condition Observation: Transistor M1 is operating in the **TRIODE (linear) region** ($V_{ds} = 0.012\text{V} < V_{dsat} = 0.255\text{V}$). The voltage drop across R1 ($I_d \times R1 \approx 1.788\text{V}$) consumes almost the entire supply voltage ($V_{dd} = 1.8\text{V}$).
+
+---
+
+**Step 2: Performance Difference Analysis**
+- **AC Gain**: $-46.861\text{ dB}$ (extremely low due to triode operation).
+- **Bandwidth**: $9.99\text{ GHz}$ ($9,999,999,998.7\text{ Hz}$).
+- **Phase Margin**: $108.68^\circ$.
+
+---
+
+**Step 3: Performance Target Comparison**
+- **Gain**: Target $> 20\text{ dB}$ | Actual: $-46.861\text{ dB}$ $\rightarrow$ **FAILED** (Far below target).
+- **Bandwidth**: Target $> 1,000,000\text{ Hz}$ ($1\text{ MHz}$) | Actual: $\approx 10\text{ GHz}$ $\rightarrow$ **PASSED**.
+- **Phase Margin**: Target $> 60^\circ$ | Actual: $108.68^\circ$ $\rightarrow$ **PASSED**.
+
+---
+
+**Step 4: Parameter & Performance Relationships & Recommendations**
+
+1. **Input Bias / Load Resistor vs. Gain**:
+   - Currently, M1 is in the triode region because the load resistor $R1$ is too large for the current bias voltage, pulling $V_{ds}$ down to $0.012\text{V}$.
+   - **Decreasing the DC bias voltage $V_{in}$** (or **decreasing $R1$**) decreases $I_d$, which increases $V_{ds}$, pushing M1 into the **saturation region** ($V_{ds} > V_{dsat}$). Moving to saturation will dramatically **increase gain**.
+
+2. **Transistor Dimensions ($W, L$) vs. Performance**:
+   - Maintaining proper $W/L$ ratio while moving to saturation will maximize transconductance ($g_m$) and gain ($A_v = g_m \cdot R_L$).
+   - Increasing $L$ increases output resistance $r_o$ and gain, but slightly decreases bandwidth.
+
+---
+
+### **Conclusion Format**
+
+Assistant: 
+According to previous results, I find that:
+- **Decreasing** the DC bias voltage $V_{in}$ (or **decreasing** the load resistance $R1$) of the amplifier can **increase** gain by moving the transistor from triode into saturation.
+- **Increasing** the $W/L$ ratio of the input transistor in saturation can **increase** gain and **maintain/decrease** bandwidth.
+- **Decreasing** the load resistance $R1$ can **increase** bandwidth while keeping phase margin well above $60^\circ$.
+- **Adjusting** the DC bias voltage $V_{in}$ within a suitable range can **increase** the valid input range and output headroom.
+Based on the step-by-step optimization methodology and the provided simulation results, here is the detailed analysis and optimization guide for the Common-Source (CS) amplifier circuit:
+
+---
+
+### **Step 1: $V_{gs} - V_{th}$ Detection & Biasing Analysis**
+- **Transistor $M_1$ (NMOS):**
+  - $V_{gs} = 0.300\text{ V}$
+  - $V_{th} = -0.338\text{ V}$
+  - Overdrive voltage $V_{ov} = V_{gs} - V_{th} = 0.638\text{ V} > 0\text{ V}$.
+- **Status:** All transistors have $V_{gs} - V_{th} > 0\text{ V}$. $M_1$ is turned on.
+- **Operating Region Warning:** Although $V_{gs} > V_{th}$, $M_1$ is operating in the **TRIODE (linear) region** ($V_{ds} = 0.012\text{ V} < V_{dsat} = 0.255\text{ V}$ with a saturation margin of $-0.243\text{ V}$). The current $I_d = 35.77\mu\text{A}$ through $R_1 = 50\text{ k}\Omega$ drops nearly the entire supply voltage ($1.788\text{ V}$ out of $1.8\text{ V}$), causing $V_{out}$ to collapse to ground and destroying the AC gain.
+
+---
+
+### **Step 2: Performance Target Comparison**
+- **AC Gain:**
+  - Target: $> 20\text{ dB}$
+  - Current: $-46.861\text{ dB}$ $\rightarrow$ **FAILED** (Far below target).
+- **Bandwidth:**
+  - Target: $> 1,000,000\text{ Hz}$ ($1\text{ MHz}$)
+  - Current: $9.999\text{ GHz}$ $\rightarrow$ **PASSED**.
+- **Phase Margin:**
+  - Target: $> 60^\circ$
+  - Current: $108.68^\circ$ $\rightarrow$ **PASSED**.
+
+---
+
+### **Step 3: Size & Parameter Difference Analysis**
+- **Transistor $M_1$ Size:** Current $W = 1\mu\text{m}$, $L = 90\text{nm}$.
+  - *Constraint Alert:* $L = 90\text{nm}$ violates the design constraint range ($180\text{nm} \le L \le 18\mu\text{m}$). $L$ must be increased to at least $180\text{nm}$.
+- **Resistor $R_1$:** Current $R_1 = 50\text{ k}\Omega$.
+- **DC Bias Voltage $V_{in}$:** Current $V_{in} = 0.3\text{ V}$.
+
+---
+
+### **Step 4: Performance & Results Difference Analysis**
+- The extreme gain degradation ($-46.861\text{ dB}$) is caused by triode operation where channel resistance $r_{ds}$ drops dramatically, shorting the small-signal output to ground.
+- Bandwidth and phase margin are high, providing ample room to trade off some bandwidth to gain high AC voltage gain once $M_1$ enters saturation.
+
+---
+
+### **Step 5: Component Optimization & Adjustment Recommendations**
+
+1. **Length ($L$):**
+   - **Recommendation:** Increase $L$ of $M_1$ from $90\text{nm}$ to $180\text{nm}$ (or larger, e.g., $360\text{nm}$).
+   - **Reason:** Increases channel length to satisfy the $180\text{nm}$ constraint and boosts transistor output resistance $r_o$, increasing intrinsic gain ($A_v \propto g_m \cdot r_o$).
+
+2. **Width ($W$) and $W/L$ Ratio:**
+   - **Recommendation:** Adjust $W$ proportionally with $L$ (e.g., set $W = 2\mu\text{m}$ for $L = 180\text{nm}$) to maintain or optimize transconductance $g_m$.
+   - **PMOS Constraint Note:** This circuit only contains NMOS ($M_1$), so the PMOS size constraint ($W_{pmos} \ge 2 \cdot W_{nmos}$) is satisfied by default.
+
+3. **Load Resistance ($R_1$):**
+   - **Recommendation:** Decrease $R_1$ from $50\text{ k}\Omega$ to around $10\text{ k}\Omega$ – $20\text{ k}\Omega$.
+   - **Reason:** Lowering $R_1$ reduces the DC IR-drop across the load resistor, pulling $V_{ds}$ up above $V_{dsat}$ ($0.255\text{ V}$), forcing $M_1$ into **Saturation**.
+
+4. **Bias Voltage ($V_{in}$):**
+   - **Recommendation:** Fine-tune DC bias $V_{in}$ to set an optimal quiescent current ($I_d$) that leaves sufficient DC voltage headroom ($V_{out} \approx V_{dd} / 2 = 0.9\text{ V}$).
+
+---
+
+### **Conclusion / Action Plan**
+According to the observation and analysis above:
+- **Increasing** $L$ of $M_1$ from $90\text{nm}$ to $180\text{nm}$ satisfies design constraints and increases output resistance $r_o$.
+- **Increasing** $W$ of $M_1$ from $1\mu\text{m}$ to $2\mu\text{m}$ maintains a proper $W/L$ ratio and transconductance $g_m$.
+- **Decreasing** load resistor $R_1$ (or adjusting DC bias $V_{in}$) will move $M_1$ from triode into saturation, dramatically **increasing gain** above the target $20\text{ dB}$.
+
+I decide to change $W$ of $M_1$ from $1\mu\text{m}$ to $2\mu\text{m}$ and $L$ of $M_1$ from $90\text{nm}$ to $180\text{nm}$.
+```spice
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 50kOhm
+M1 out in 0 0 nmos l=180nm w=2um
+Vin in 0 DC 0.3V AC 1
+
+.op
+
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+```
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 50kOhm
+M1 out in 0 0 nmos l=180nm w=2um
+Vin in 0 DC 0.3V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: vgs - vth value of m1: -0.0615, ac_gain is 10.907 dB, bandwidth is 1995262308.7 Hz, phase margin is 76.55 degrees, DC operating point: m1: Id = 4.485e-06 A, Vgs = 0.300 V, Vth = 0.361 V, Vov = Vgs - Vth = -0.061 V, Vds = 1.576 V, Vdsat = 0.053 V, saturation margin Vds - Vdsat = 1.523 V, region = CUT-OFF (vgs < vth). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': False, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': False, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 2 | 2026-11-26 01:54:07 PKT ----------------------
+**Step 1: Detect parameter differences**
+- Transistor **M1 channel length ($L$)**: increased from `90nm` to `180nm`.
+- Transistor **M1 channel width ($W$)**: increased from `1um` to `2um`.
+- Load Resistor **R1**: maintained at `50kOhm`.
+- Input Bias **Vin DC**: maintained at `0.3V`.
+
+---
+
+**Step 2: Detect performance differences**
+- **AC Gain**: increased from `-46.861 dB` to `10.907 dB` (significant increase of `57.768 dB`, pushing M1 out of the triode region into saturation/subthreshold).
+- **Bandwidth**: decreased from `9,999,999,998.7 Hz` (~10 GHz) to `1,995,262,308.7 Hz` (~1.995 GHz).
+- **Phase Margin**: decreased from `108.68 degrees` to `76.55 degrees`.
+
+---
+
+**Step 3: Analysis of performance against target values**
+- **Gain Target (> 20 dB)**: **FAILED** (Actual = `10.907 dB`). Although improved drastically, it is still below the 20 dB requirement.
+- **Bandwidth Target (> 1,000,000 Hz / 1 MHz)**: **PASSED** (Actual = `1.995 GHz`).
+- **Phase Margin Target (> 60 degrees)**: **PASSED** (Actual = `76.55 degrees`).
+
+---
+
+**Step 4: Relationship analysis and Conclusion**
+
+According to previous results, I find that:
+- **Increasing W and L of transistor M1** (amplifier input transistor) can **increase** gain.
+- **Increasing W and L of transistor M1** (amplifier input transistor) can **decrease** bandwidth.
+- **Increasing W and L of transistor M1** (amplifier input transistor) can **decrease** phase margin.
+### Step 1: Detect $V_{gs} - V_{th}$ of Transistors
+- **Transistor $M_1$ (NMOS):**
+  - Current $V_{gs} = 0.300\text{ V}$, $V_{th} = 0.361\text{ V}$, so $V_{gs} - V_{th} = -0.061\text{ V} < 0\text{ V}$.
+  - $M_1$ is currently operating in the **CUT-OFF** region because the input DC bias voltage is below the threshold voltage.
+  - **Action Required:** Since $M_1$ is an NMOS transistor, to make $V_{gs} - V_{th} > 0$, we need to increase $V_{g}$ (the DC bias voltage of $V_{in}$) from $0.3\text{ V}$ to a higher value (e.g., $0.4\text{ V} - 0.5\text{ V}$).
+
+---
+
+### Step 2: Detect Performances to be Improved
+- **AC Gain:** Currently `10.907 dB`, Target `> 20 dB` (**FAILED**).
+- **Bandwidth:** Currently `1.995 GHz`, Target `> 1 MHz` (**PASSED**).
+- **Phase Margin:** Currently `76.55°`, Target `> 60°` (**PASSED**).
+
+**Primary Target:** Improve the **AC Gain** by at least $9.1\text{ dB}$ while maintaining bandwidth and phase margin well within specifications.
+
+---
+
+### Step 3: Size and Bias Differences Analysis
+- **$M_1$ Channel Length ($L$):** Changed from `90nm` to `180nm` (increases channel length to valid minimum feature size).
+- **$M_1$ Channel Width ($W$):** Increased from `1um` to `2um` (maintaining $W/L \approx 11.1$).
+- **$V_{in}$ DC Bias Voltage:** Maintained at `0.3V`.
+- **Load Resistor $R_1$:** Maintained at `50kOhm`.
+
+---
+
+### Step 4: Performance Differences and Parameter Relationships
+
+1. **$V_{in}$ DC Bias Voltage:**
+   - At $V_{in} = 0.3\text{ V}$, $M_1$ is in cut-off/subthreshold ($V_{gs} < V_{th}$), resulting in very low transconductance ($g_m$) and insufficient gain ($10.907\text{ dB}$).
+   - Increasing $V_{in}$ DC bias above $V_{th}$ (~$0.4\text{ V} - 0.5\text{ V}$) pushes $M_1$ into the saturation region, drastically increasing $g_m$ and overall small-signal gain ($A_v \approx -g_m R_1$).
+
+2. **Transistor Width ($W$) and Length ($L$):**
+   - Increasing $W$ increases $g_m$ ($\propto \sqrt{W/L}$), boosting gain, but increases gate/junction capacitances, slightly reducing bandwidth.
+   - Since bandwidth is extremely high ($1.995\text{ GHz}$ vs $1\text{ MHz}$ target), we have plenty of margin to adjust $W$ and $L$.
+
+3. **Resistor Load ($R_1$):**
+   - Higher $R_1$ increases DC voltage drop and gain ($A_v \propto R_1$), but must be balanced to prevent $M_1$ from entering the triode region ($V_{ds} < V_{dsat}$).
+
+---
+
+### Step 5: Optimization Suggestions and Recommendations
+
+1. **Fix $M_1$ Bias Condition (Crucial First Step):**
+   - Increase the **$V_{in}$ DC bias voltage** from `0.3V` to `0.45V` (or `0.5V`). This guarantees $V_{gs} > V_{th}$, driving $M_1$ into saturation where $g_m$ is significantly higher.
+
+2. **Adjust Transistor Sizing ($W$ and $L$):**
+   - Slightly increase $W$ of $M_1$ from `2um` to `4um` while increasing $L$ from `180nm` to `240nm` to increase $g_m$ and output resistance ($r_o$), which further enhances the voltage gain while maintaining acceptable bandwidth and phase margin.
+
+3. **Adjust Load Resistor ($R_1$):**
+   - Keep $R_1$ around `50kOhm` to `60kOhm` to ensure adequate $V_{ds}$ headroom while maximizing gain.
+```netlist
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 50kOhm
+M1 out in 0 0 nmos l=360nm w=4um
+Vin in 0 DC 0.45V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+```
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 50kOhm
+M1 out in 0 0 nmos l=360nm w=4um
+Vin in 0 DC 0.45V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: vgs - vth value of m1: -0.0748, ac_gain is 5.418 dB, bandwidth is 794328233.7 Hz, phase margin is 99.54 degrees, DC operating point: m1: Id = 1.713e-06 A, Vgs = 0.450 V, Vth = 0.525 V, Vov = Vgs - Vth = -0.075 V, Vds = 1.714 V, Vdsat = 0.049 V, saturation margin Vds - Vdsat = 1.665 V, region = CUT-OFF (vgs < vth). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': False, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': False, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 3 | 2026-11-26 01:54:51 PKT ----------------------
+Based on the provided simulation results and netlists, here is the step-by-step analysis:
+
+---
+
+### **Step 1: Parameter Differences Detection**
+* **Iteration 0 to Iteration 1:**
+  * **M1 Transistor:** $L$ increased from $90\text{ nm}$ to $180\text{ nm}$; $W$ increased from $1\,\mu\text{m}$ to $2\,\mu\text{m}$.
+  * **Vin DC:** Unchanged at $0.3\text{ V}$.
+  * **R1 Load:** Unchanged at $50\text{ k}\Omega$.
+
+* **Iteration 1 to Iteration 2:**
+  * **M1 Transistor:** $L$ increased from $180\text{ nm}$ to $360\text{ nm}$; $W$ increased from $2\,\mu\text{m}$ to $4\,\mu\text{m}$.
+  * **Vin DC:** Increased from $0.3\text{ V}$ to $0.45\text{ V}$.
+  * **R1 Load:** Unchanged at $50\text{ k}\Omega$.
+
+---
+
+### **Step 2: Performance Differences Detection**
+* **Iteration 0 to Iteration 1:**
+  * **AC Gain:** Increased from $-46.86\text{ dB}$ to $10.91\text{ dB}$ (M1 pulled out of the deep triode region).
+  * **Bandwidth:** Decreased from $10.0\text{ GHz}$ to $1.995\text{ GHz}$.
+  * **Phase Margin:** Decreased from $108.68^\circ$ to $76.55^\circ$.
+
+* **Iteration 1 to Iteration 2:**
+  * **AC Gain:** Decreased from $10.91\text{ dB}$ to $5.42\text{ dB}$.
+  * **Bandwidth:** Decreased from $1.995\text{ GHz}$ to $794.3\text{ MHz}$.
+  * **Phase Margin:** Increased from $76.55^\circ$ to $99.54^\circ$.
+
+---
+
+### **Step 3: Performance Target Evaluation**
+* **Target Requirements:** Gain $> 20\text{ dB}$, Bandwidth $> 1\,\text{MHz}$ ($10^6\text{ Hz}$), Phase Margin $> 60^\circ$.
+* **Current Status (Iteration 2):**
+  * **Gain:** $5.42\text{ dB}$ — **FAILED** (Needs to be $> 20\text{ dB}$).
+  * **Bandwidth:** $7.94 \times 10^8\text{ Hz}$ ($794.3\text{ MHz}$) — **PASSED** (Well above $1\text{ MHz}$).
+  * **Phase Margin:** $99.54^\circ$ — **PASSED** (Well above $60^\circ$).
+
+* **Diagnosis:** Transistor M1 is operating in the **CUT-OFF / Subthreshold region** ($V_{gs} = 0.45\text{ V} < V_{th} = 0.525\text{ V}$), limiting the transconductance ($g_m$) and overall gain.
+
+---
+
+### **Step 4: Parameter-Performance Relationships**
+1. **Input Transistor (M1) Length ($L$) and Width ($W$):**
+   * Increasing $L$ and $W$ simultaneously while in cut-off/subthreshold increases parasitic capacitances without significantly enhancing $g_m$, leading to a **decrease in gain** and **decrease in bandwidth**.
+2. **DC Bias Voltage ($V_{in}$):**
+   * Increasing $V_{in}$ brings $V_{gs}$ closer to/above $V_{th}$. To achieve high gain ($>20\text{ dB}$), $V_{in}$ must be adjusted to push M1 into active **Saturation** ($V_{gs} > V_{th}$ and $V_{ds} > V_{dsat}$).
+
+---
+
+### **Conclusion**
+
+Assistant: 
+According to previous results, I find that:
+- Increasing $L$ and $W$ of the input transistor (M1) while operating below threshold can **decrease** gain.
+- Increasing $L$ and $W$ of the input transistor (M1) can **decrease** bandwidth.
+- Increasing $L$ and $W$ of the input transistor (M1) can **increase** phase margin.
+- Increasing the DC bias voltage of the input transistor to pull it into saturation can **increase** gain.
+### **Step 1: Transistor Bias ($V_{gs} - V_{th}$) Check**
+* **Transistor below threshold:** $M_1$ (NMOS) has $V_{gs} - V_{th} = -0.0748\text{ V} < 0$.
+* **Type:** NMOS transistor.
+* **Current Parameters:** $L = 360\text{ nm}$, $W = 4\,\mu\text{m}$, $V_{in} = 0.45\text{ V}$, $R_1 = 50\text{ k}\Omega$.
+* **Diagnosis & Correction:** Since $M_1$ is an NMOS transistor with $V_{gs} = V_{in} - 0 = 0.45\text{ V}$ and threshold voltage $V_{th} = 0.525\text{ V}$, $M_1$ is currently operating in the **CUT-OFF / Subthreshold region**. To ensure $V_{gs} - V_{th} > 0$ and push $M_1$ into active saturation, the DC bias voltage $V_{in}$ must be increased (e.g., from $0.45\text{ V}$ to $0.65\text{ V} - 0.70\text{ V}$).
+
+---
+
+### **Step 2: Performance Evaluation vs Target**
+* **AC Gain:** $5.418\text{ dB}$ vs Target $> 20\text{ dB}$ — **FAILED** (Needs significant improvement).
+* **Bandwidth:** $794.3\text{ MHz}$ ($7.94 \times 10^8\text{ Hz}$) vs Target $> 1\text{ MHz}$ — **PASSED**.
+* **Phase Margin:** $99.54^\circ$ vs Target $> 60^\circ$ — **PASSED**.
+
+---
+
+### **Step 3: Size Parameter Differences**
+* **Iteration 0:** $L = 90\text{ nm}$, $W = 1\,\mu\text{m}$ ($W/L = 11.1$).
+* **Iteration 1:** $L = 180\text{ nm}$, $W = 2\,\mu\text{m}$ ($W/L = 11.1$).
+* **Iteration 2:** $L = 360\text{ nm}$, $W = 4\,\mu\text{m}$ ($W/L = 11.1$).
+
+---
+
+### **Step 4: Performance Differences Between Iterations**
+* **Iteration 0 to 1:** Increasing $L$ from $90\text{ nm}$ to $180\text{ nm}$ and $W$ from $1\,\mu\text{m}$ to $2\,\mu\text{m}$ increased gain significantly from $-46.86\text{ dB}$ to $10.91\text{ dB}$ by moving $M_1$ out of the deep triode region.
+* **Iteration 1 to 2:** Increasing $L$ from $180\text{ nm}$ to $360\text{ nm}$ and $W$ from $2\,\mu\text{m}$ to $4\,\mu\text{m}$ while slightly increasing $V_{in}$ to $0.45\text{ V}$ resulted in $V_{th}$ increasing to $0.525\text{ V}$, keeping $M_1$ below threshold ($V_{gs} - V_{th} = -0.075\text{ V}$). This decreased the gain from $10.91\text{ dB}$ to $5.42\text{ dB}$ and lowered bandwidth from $1.995\text{ GHz}$ to $794.3\text{ MHz}$.
+
+---
+
+### **Step 5: Optimization & Adjustment Suggestions**
+1. **DC Bias Voltage ($V_{in}$):** 
+   - Increase $V_{in}$ DC bias to around $0.65\text{ V}$ so that $V_{gs} > V_{th}$, establishing a positive overdrive voltage ($V_{ov} = V_{gs} - V_{th} > 0$) and placing $M_1$ firmly into the saturation region to maximize transconductance ($g_m$).
+2. **Channel Length ($L$) and Width ($W$):**
+   - Reduce $L$ back to $180\text{ nm}$ while maintaining an appropriate $W$ (e.g., $2\,\mu\text{m}$ to $4\,\mu\text{m}$) to keep $W/L$ high, which increases $g_m = \sqrt{2 \mu_n C_{ox} (W/L) I_D}$ and boosts voltage gain ($A_v \approx -g_m R_1$).
+3. **Load Resistor ($R_1$):**
+   - Maintain $R_1$ around $50\text{ k}\Omega$ (or adjust slightly if needed) to ensure $V_{ds} > V_{dsat}$ so that the transistor remains in saturation without falling into triode.
+
+---
+
+According to the observation, gain didn't reach the target because $M_1$ is operating below $V_{th}$. I suggest increasing the DC bias voltage $V_{in}$ of $M_1$ from $0.45\text{ V}$ to $0.65\text{ V}$ to ensure $V_{gs} - V_{th} > 0$, and reducing $L$ of $M_1$ from $360\text{ nm}$ to $180\text{ nm}$ (with $W = 2\,\mu\text{m}$) to increase transconductance $g_m$ and boost the overall gain above $20\text{ dB}$.
+
+[2026-11-26 01:55:28 PKT] API busy or rate-limited: Error code: 402 - [{'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please  ... waiting 30 s, then retrying
+
+[2026-11-26 01:55:58 PKT] API busy or rate-limited: Error code: 402 - [{'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please  ... waiting 60 s, then retrying
+
+[2026-11-26 01:56:59 PKT] API busy or rate-limited: Error code: 402 - [{'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please  ... waiting 120 s, then retrying
+
+[2026-11-26 01:58:59 PKT] API busy or rate-limited: Error code: 402 - [{'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please  ... waiting 240 s, then retrying
+
+[2026-11-26 02:02:59 PKT] API busy or rate-limited: Error code: 402 - [{'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please  ... waiting 300 s, then retrying
+
+[2026-11-26 02:07:59 PKT] API busy or rate-limited: Error code: 402 - [{'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please  ... waiting 300 s, then retrying
+
+[2026-11-26 02:12:59 PKT] API busy or rate-limited: Error code: 402 - [{'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please  ... waiting 300 s, then retrying
+
+[2026-11-26 02:17:59 PKT] API busy or rate-limited: Error code: 402 - [{'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please  ... waiting 300 s, then retrying
+
+[2026-11-26 02:22:59 PKT] API busy or rate-limited: Error code: 402 - [{'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please  ... waiting 300 s, then retrying
+
+[2026-11-26 02:27:59 PKT] API busy or rate-limited: Error code: 402 - [{'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please  ... waiting 300 s, then retrying
+
+[2026-11-26 02:32:59 PKT] API busy or rate-limited: Error code: 402 - [{'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please  ... waiting 300 s, then retrying
+
+[2026-11-26 02:37:59 PKT] API busy or rate-limited: Error code: 402 - [{'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please  ... waiting 300 s, then retrying
+
+[2026-11-26 02:42:59 PKT] API busy or rate-limited: Error code: 402 - [{'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please  ... waiting 300 s, then retrying
+
+[2026-11-26 02:48:00 PKT] API busy or rate-limited: Error code: 402 - [{'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please  ... waiting 300 s, then retrying
+
+[2026-11-26 02:53:00 PKT] API busy or rate-limited: Error code: 402 - [{'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please  ... waiting 300 s, then retrying
+
+[2026-11-26 02:58:00 PKT] API busy or rate-limited: Error code: 402 - [{'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please  ... waiting 300 s, then retrying
+
+######## STOPPED at opfb_batch1 attempt 9 (2026-11-26 03:03:00 PKT): Error code: 402 - [{'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please go to AI Studio at https://ai.studio/projects to manage your project and billing. Learn more at https://ai.google.dev/gemini-api/docs/billing#prepay. ', 'status': 'RESOURCE_EXHAUSTED'}}]
+######## To continue later, set START_ATTEMPT = 9 and run this cell again.
+
+######## opfb_batch1 attempt 9 started 2026-11-26 17:08:55 PKT | model gemini-3.6-flash ########
+
+---------------------- attempt 9 | iter = 1 | 2026-11-26 17:08:57 PKT ----------------------
+Based on the provided netlist, simulation results, and target specifications, here is the step-by-step analysis:
+
+---
+
+### Step 1: Parameter Detection in Provided Netlist
+From the netlist:
+- **Transistor M1**: $W = 1\,\mu\text{m}$, $L = 90\,\text{nm}$
+- **Load Resistor R1**: $50\,\text{k}\Omega$
+- **DC Bias Voltage (Vin)**: $0.3\,\text{V}$
+
+---
+
+### Step 2: Performance Detection
+- **AC Gain**: $-46.861\,\text{dB}$
+- **Bandwidth**: $10\,\text{GHz}$ ($9.9999999987\,\text{GHz}$)
+- **Phase Margin**: $108.68^\circ$
+- **Operating Point Status**: M1 is in the **TRIODE/linear region** ($V_{ds} = 0.012\,\text{V} < V_{dsat} = 0.255\,\text{V}$), causing the signal to drop across $R1$ almost completely and collapsing the small-signal voltage gain.
+
+---
+
+### Step 3: Target Comparison & Assessment
+- **Gain**: $-46.861\,\text{dB}$ (Target $> 20\,\text{dB}$) $\rightarrow$ **FAILED**. The transistor must be biased into the **saturation region** ($V_{ds} \ge V_{dsat}$) to provide high output impedance and proper transconductance $g_m$.
+- **Bandwidth**: $10\,\text{GHz}$ (Target $> 1\,\text{MHz}$) $\rightarrow$ **PASSED**.
+- **Phase Margin**: $108.68^\circ$ (Target $> 60^\circ$) $\rightarrow$ **PASSED**.
+
+---
+
+### Step 4: Relationship Analysis between Parameters and Performance
+
+1. **Operating Point / DC Bias ($V_{in}$ DC)**:
+   - Lowering the DC bias voltage or adjusting $W/L$ moves M1 from the triode region into saturation. This drastically increases output resistance ($r_o$) and small-signal voltage gain.
+
+2. **Gain Stage Transistor M1 ($W$ and $L$)**:
+   - **Increasing $W$**: Increases transconductance ($g_m$), which increases **gain**.
+   - **Increasing $L$**: Increases output resistance ($r_o$), which increases **gain**, but increases parasitic capacitance, slightly decreasing **bandwidth**.
+   - **Increasing $W/L$ ratio**: Increases drain current $I_d$, which pulls $V_{out}$ down. To stay in saturation, $W$ and $L$ must be scaled together while properly adjusting bias voltage.
+
+3. **Load Resistance ($R1$)**:
+   - **Increasing $R1$**: Increases total load impedance ($R_{out} \approx R1 \parallel r_o$), which increases **gain**, but decreases **bandwidth** due to the $RC$ time constant at the output node.
+
+---
+
+### Conclusion
+
+According to previous results, I find that:
+- **Decreasing DC bias voltage of Vin** (or decreasing $W/L$ ratio to bring M1 into saturation) can **increase** gain.
+- **Increasing W** of the gain stage (M1) can **increase** gain.
+- **Increasing L** of the gain stage (M1) can **increase** gain and **decrease** bandwidth.
+- **Increasing load resistance R1** can **increase** gain and **decrease** bandwidth.
+- **Maintaining a stable phase margin ($>60^\circ$)** can be achieved by keeping parasitic output capacitance low while sizing $W$ and $L$ proportionally.
+Based on the circuit topology, simulation results, operating point analysis, and design constraints, here is the detailed step-by-step circuit optimization guide.
+
+---
+
+### Step 1: $V_{gs} - V_{th}$ Detection & Bias Region Analysis
+
+* **$V_{gs} - V_{th}$ Status:** 
+  For NMOS transistor **M1**, $V_{gs} = 0.300\,\text{V}$ and $V_{th} = -0.338\,\text{V}$, giving an overdrive voltage $V_{ov} = V_{gs} - V_{th} = 0.638\,\text{V} > 0\,\text{V}$. No transistor has $V_{gs} - V_{th} < 0\,\text{V}$.
+* **DC Operating Point Issue:** 
+  - $V_{ds} = 0.012\,\text{V}$, whereas $V_{dsat} = 0.255\,\text{V}$. 
+  - Since $V_{ds} < V_{dsat}$ (saturation margin $V_{ds} - V_{dsat} = -0.243\,\text{V}$), **M1 is operating deep in the TRIODE / linear region**.
+  - Because $R_1 = 50\,\text{k}\Omega$ pulls almost the full $V_{DD} = 1.8\,\text{V}$ drop across itself, $V_{out}$ drops close to ground ($0.012\,\text{V}$), collapsing the output impedance ($r_o$) and small-signal voltage gain.
+
+---
+
+### Step 2: Performance Evaluation & Target Comparison
+
+| Performance Metric | Current Value | Target Specification | Status |
+| :--- | :--- | :--- | :--- |
+| **AC Gain** | $-46.861\,\text{dB}$ | $> 20\,\text{dB}$ | **FAILED** (Needs major improvement) |
+| **Bandwidth** | $10\,\text{GHz}$ | $> 1\,\text{MHz}$ | **PASSED** |
+| **Phase Margin** | $108.68^\circ$ | $> 60^\circ$ | **PASSED** |
+
+---
+
+### Step 3: Size & Constraint Parameter Analysis
+
+1. **Transistor Length ($L$)**: Current $L = 90\,\text{nm}$. Per design constraints, $L$ must be within $[180\,\text{nm}, 18\,\mu\text{m}]$. Therefore, $L$ must be increased to at least $180\,\text{nm}$.
+2. **Transistor Width ($W$)**: Current $W = 1\,\mu\text{m}$ (within the $[180\,\text{nm}, 400\,\mu\text{m}]$ constraint).
+3. **Resistor ($R_1$)**: Current $R_1 = 50\,\text{k}\Omega$.
+4. **DC Bias ($V_{in}$)**: Current $V_{in} = 0.3\,\text{V}$ (within $[0.01\,\text{V}, 1.8\,\text{V}]$).
+
+---
+
+### Step 4: Relationship Analysis Between Parameters & Performance
+
+1. **DC Bias Voltage ($V_{in}$)**:
+   - Lowering the DC bias voltage of $V_{in}$ reduces the DC drain current $I_d = \frac{1}{2}\mu_n C_{ox} \frac{W}{L} (V_{gs}-V_{th})^2$.
+   - Lower $I_d$ reduces the voltage drop across $R_1$, allowing $V_{out} = V_{ds}$ to rise above $V_{dsat} = 0.255\,\text{V}$, pushing M1 from the **triode region into saturation**.
+   - In saturation, output resistance $r_o$ increases dramatically, raising small-signal gain $A_v = -g_m (R_1 \parallel r_o)$.
+
+2. **Transistor Sizing ($W$ and $L$)**:
+   - **Increasing $L$ (from $90\,\text{nm}$ to $\ge 180\,\text{nm}$)**: Increases channel length modulation parameter $\lambda^{-1}$, leading to higher $r_o$ and higher intrinsic gain, while bringing the device into technology constraints.
+   - **Proportional adjustment of $W$ and $L$**: To maintain transconductance $g_m$ and proper $W/L$ ratio, $W$ should be scaled alongside $L$.
+
+3. **Load Resistance ($R_1$)**:
+   - Decreasing $R_1$ slightly can help lift $V_{ds}$ into saturation if $I_d$ is high, but excessively reducing $R_1$ lowers the gain $A_v \approx -g_m R_1$. Fine-tuning DC bias is the primary knob to restore saturation without sacrificing $R_1$.
+
+---
+
+### Step 5: Recommended Parameter Adjustments
+
+To achieve the target AC gain $> 20\,\text{dB}$ while maintaining bandwidth and phase margin within constraints:
+
+1. **Correct $L$ to comply with design constraints**: 
+   - Increase $L_1$ from $90\,\text{nm}$ to **$180\,\text{nm}$**.
+   - Adjust $W_1$ proportionally from $1\,\mu\text{m}$ to **$2\,\mu\text{m}$** to keep the $W/L$ aspect ratio consistent and maintain transconductance.
+
+2. **Adjust DC Bias ($V_{in}$ DC) to enter Saturation**:
+   - Lower the DC bias voltage of $V_{in}$ slightly (e.g., from $0.30\,\text{V}$ down toward $0.20\,\text{V} - 0.25\,\text{V}$) so that $I_d$ drops, restoring $V_{ds} > V_{dsat}$ and pushing M1 into saturation.
+
+3. **Fine-tune $R_1$**:
+   - Keep $R_1$ near $50\,\text{k}\Omega$ or optimize it alongside DC bias to maximize $A_v = -g_m (R_1 \parallel r_o)$ while maintaining $V_{ds} \ge V_{dsat} + 100\,\text{mV}$ for stable saturation margin.
+```spice
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 50kOhm
+M1 out in 0 0 nmos l=180nm w=2um
+Vin in 0 DC 0.25V AC 1
+
+.op
+
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+```
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 50kOhm
+M1 out in 0 0 nmos l=180nm w=2um
+Vin in 0 DC 0.25V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: vgs - vth value of m1: -0.1045, ac_gain is 5.367 dB, bandwidth is 1584893188.7 Hz, phase margin is 94.43 degrees, DC operating point: m1: Id = 1.826e-06 A, Vgs = 0.250 V, Vth = 0.354 V, Vov = Vgs - Vth = -0.104 V, Vds = 1.709 V, Vdsat = 0.047 V, saturation margin Vds - Vdsat = 1.662 V, region = CUT-OFF (vgs < vth). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': False, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': False, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 2 | 2026-11-26 17:09:46 PKT ----------------------
+Here is the step-by-step analysis based on the provided netlists and simulation outputs:
+
+---
+
+### Step 1: Detect Parameter Differences
+Comparing the previous netlist to the current netlist:
+* **M1 Transistor Length ($L_1$):** Increased from `90nm` to `180nm`.
+* **M1 Transistor Width ($W_1$):** Increased from `1um` to `2um` (maintaining the $W/L$ ratio).
+* **Vin DC Bias Voltage ($V_{in,DC}$):** Decreased from `0.3V` to `0.25V`.
+* **Resistor Load ($R_1$):** Maintained at `50kOhm`.
+
+---
+
+### Step 2: Detect Performance Differences
+* **AC Gain:** Increased from **-46.861 dB** to **5.367 dB** (a significant improvement of +52.228 dB).
+* **Bandwidth:** Decreased from **9.999 GHz** to **1.585 GHz**.
+* **Phase Margin:** Decreased from **108.68°** to **94.43°**.
+* **DC Operating Point:** M1 moved from the **Triode region** ($V_{ds} = 0.012\text{V} < V_{dsat}$) to **Cut-off region** ($V_{gs} = 0.25\text{V} < V_{th} = 0.354\text{V}$), bringing $V_{ds}$ up to 1.709V.
+
+---
+
+### Step 3: Performance Analysis Against Targets
+* **Gain:** **Failed** (Current: `5.367 dB`, Target: `> 20 dB`). Though it failed, it moved much closer to the target compared to the triode state. Increasing $V_{in,DC}$ slightly above $V_{th}$ (e.g., around 0.4V - 0.5V) will place M1 in the saturation region to achieve high gain (> 20dB).
+* **Bandwidth:** **Passed** (Current: `1.585 GHz`, Target: `> 1 MHz`).
+* **Phase Margin:** **Passed** (Current: `94.43°`, Target: `> 60°`).
+
+---
+
+### Step 4: Conclusion & Parameter-Performance Relationships
+
+Assistant:
+According to previous results, I find that:
+* Increasing $W$ and $L$ of the common-source transistor M1 (and reducing DC bias to pull out of triode) can **increase** gain.
+* Increasing $W$ and $L$ of the common-source transistor M1 can **decrease** bandwidth (due to larger parasitic capacitance).
+* Increasing $W$ and $L$ of the common-source transistor M1 can **decrease** phase margin.
+* Increasing the $V_{gs}$ bias voltage above $V_{th}$ into the saturation region will **increase** gain and maintain a **valid input range**.
+Here is the detailed circuit optimization guide based on the provided simulation results and circuit conditions:
+
+---
+
+### Step 1: Detect $V_{gs} - V_{th}$ and Correct Biasing
+* **Current State:** $V_{gs} - V_{th} = 0.250\text{V} - 0.354\text{V} = -0.1045\text{V} < 0$.
+* **Transistor Details:**
+  * **Transistor:** $M_1$ (NMOS)
+  * **Size:** $W_1 = 2\mu\text{m}$, $L_1 = 180\text{nm}$ ($W/L = 11.11$)
+  * **Bias Voltage:** $V_{in,DC} = 0.25\text{V}$
+* **Diagnosis:** $M_1$ is currently in the **Cut-off region** ($V_{gs} < V_{th}$), resulting in very low drain current ($I_D = 1.826\mu\text{A}$) and insufficient gain.
+* **Correction:** For an NMOS transistor, to make $V_{gs} - V_{th} > 0$, we must increase $V_g$ by raising the DC bias voltage $V_{in,DC}$ above $V_{th}$ (e.g., to around $0.40\text{V} - 0.45\text{V}$). This will place $M_1$ solidly into the **Saturation region** ($V_{gs} > V_{th}$ and $V_{ds} > V_{dsat}$).
+
+---
+
+### Step 2: Performance Evaluation Against Targets
+* **AC Gain:** `5.367 dB` (Target: `> 20 dB`) — **FAILED**. Needs an increase of at least ~14.6 dB.
+* **Bandwidth:** `1.585 GHz` (Target: `> 1 MHz`) — **PASSED** (well above requirement).
+* **Phase Margin:** `94.43°` (Target: `> 60°`) — **PASSED**.
+
+---
+
+### Step 3: Parameter Differences Between Runs
+* **Transistor Size ($M_1$):** Length $L_1$ increased from `90nm` to `180nm`; Width $W_1$ increased from `1um` to `2um` (maintaining the $W/L$ ratio).
+* **DC Bias Voltage ($V_{in,DC}$):** Reduced from `0.3V` to `0.25V`.
+* **Load Resistor ($R_1$):** Kept constant at `50kOhm`.
+
+---
+
+### Step 4: Performance Differences Analysis
+* **Gain:** Increased significantly from `-46.861 dB` (triode region where drain voltage collapsed to 0.012V) to `5.367 dB` (cut-off region where $V_{ds} = 1.709\text{V}$).
+* **Bandwidth:** Decreased from `10.0 GHz` to `1.585 GHz` due to larger parasitic capacitance resulting from increasing $W$ and $L$.
+* **Phase Margin:** Decreased slightly from `108.68°` to `94.43°`, remaining exceptionally stable.
+
+---
+
+### Step 5: Optimization & Adjustment Suggestions
+
+#### 1. **DC Bias Voltage ($V_{in,DC}$)**
+* **Effect:** Direct impact on $V_{gs}$ and bias region.
+* **Suggestion:** Increase $V_{in,DC}$ incrementally from `0.25V` to `0.40V - 0.45V`. This ensures $V_{gs} - V_{th} > 0$ ($V_{ov} > 0$) and turns $M_1$ ON into saturation, which will dramatically boost $g_m$ and gain.
+
+#### 2. **Transistor Width ($W$) & Length ($L$)**
+* **Effect on Gain ($A_v \approx -g_m R_1$):** Increasing $W/L$ increases transconductance $g_m = \sqrt{2 \mu_n C_{ox} (W/L) I_D}$, which directly increases voltage gain.
+* **Effect on Bandwidth:** Increasing $W$ increases gate parasitic capacitances ($C_{gs}, C_{gd}$), lowering bandwidth. Since bandwidth (1.585 GHz) is far above the target (1 MHz), we have plenty of margin to increase $W$.
+* **Suggestion:** Keep $L_1 = 180\text{nm}$ (minimum channel length to maximize $g_m$) and increase $W_1$ from `2um` to `4um` – `6um` in small steps to increase the $W/L$ ratio and boost gain.
+
+#### 3. **Load Resistor ($R_1$)**
+* **Effect:** Small-signal gain is proportional to $R_1$ ($A_v \approx -g_m R_1$). However, increasing $R_1$ increases DC voltage drop across the load ($I_D R_1$), lowering $V_{ds}$.
+* **Suggestion:** Keep $R_1$ around `50kOhm`. Monitor $V_{ds}$ during tuning to ensure $V_{ds} > V_{dsat} = V_{gs} - V_{th}$ so that $M_1$ does not re-enter the triode region.
+```spice
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 50kOhm
+M1 out in 0 0 nmos l=180nm w=4um
+Vin in 0 DC 0.4V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+```
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 50kOhm
+M1 out in 0 0 nmos l=180nm w=4um
+Vin in 0 DC 0.4V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: vgs - vth value of m1: -0.0029, ac_gain is 17.523 dB, bandwidth is 1584893188.7 Hz, phase margin is 79.18 degrees, DC operating point: m1: Id = 2.022e-05 A, Vgs = 0.400 V, Vth = 0.403 V, Vov = Vgs - Vth = -0.003 V, Vds = 0.789 V, Vdsat = 0.069 V, saturation margin Vds - Vdsat = 0.720 V, region = CUT-OFF (vgs < vth). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': False, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': False, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 3 | 2026-11-26 17:10:29 PKT ----------------------
+**Step 1: Detect the parameter difference in the provided netlists**
+* **Iteration 1 to Iteration 2:**
+  * Transistor $M_1$ channel length $L$ increased from $90\text{ nm}$ to $180\text{ nm}$.
+  * Transistor $M_1$ width $W$ increased from $1\ \mu\text{m}$ to $2\ \mu\text{m}$.
+  * Input DC bias voltage $V_{\text{in}}$ decreased from $0.3\text{ V}$ to $0.25\text{ V}$.
+* **Iteration 2 to Iteration 3:**
+  * Transistor $M_1$ width $W$ increased from $2\ \mu\text{m}$ to $4\ \mu\text{m}$.
+  * Input DC bias voltage $V_{\text{in}}$ increased from $0.25\text{ V}$ to $0.4\text{ V}$.
+  * Transistor $M_1$ channel length $L$ maintained at $180\text{ nm}$.
+  * Load resistor $R_1$ maintained at $50\text{ k}\Omega$.
+
+---
+
+**Step 2: Detect the performance difference**
+* **AC Gain:** Increased significantly from $-46.861\text{ dB}$ (iteration 1, triode region) $\rightarrow 5.367\text{ dB}$ (iteration 2) $\rightarrow 17.523\text{ dB}$ (iteration 3).
+* **Bandwidth:** Decreased from $9.999\text{ GHz}$ $\rightarrow 1.585\text{ GHz}$ $\rightarrow 1.585\text{ GHz}$ (maintained in iterations 2 and 3).
+* **Phase Margin:** Decreased from $108.68^\circ \rightarrow 94.43^\circ \rightarrow 79.18^\circ$.
+
+---
+
+**Step 3: Analyze performance against target values**
+* **Gain (Target: $> 20\text{ dB}$):**
+  * Current value: $17.523\text{ dB}$ (Failed, but close to the target of $20\text{ dB}$).
+* **Bandwidth (Target: $> 1,000,000\text{ Hz}$):**
+  * Current value: $1.585\text{ GHz}$ ($1,584,893,188.7\text{ Hz}$) (Passed).
+* **Phase Margin (Target: $> 60^\circ$):**
+  * Current value: $79.18^\circ$ (Passed).
+
+---
+
+**Step 4: Analysis of parameter-performance relationships**
+* **Input transistor / Differential pair ($M_1$):**
+  * Increasing the width ($W$) increases $g_m$, which directly **increases gain**.
+  * Increasing $W$ increases parasitic capacitance slightly, which can **maintain or slightly decrease bandwidth** and **decrease phase margin**.
+  * Increasing input DC bias ($V_{\text{in}}$) brings the transistor into proper conduction/saturation, increasing transconductance $g_m$ and **increasing gain**, while **decreasing phase margin** and extending the **valid input range**.
+
+---
+
+### Conclusion
+
+According to previous results, I find that:
+* **Increase** $W$ and $V_{\text{in}}$ of input stage / differential pair can **increase** gain.
+* **Increase** $W$ of input stage / differential pair can **maintain** bandwidth.
+* **Increase** $W$ and $V_{\text{in}}$ of input stage / differential pair can **decrease** phase margin.
+* **Increase** $V_{\text{in}}$ of input stage / differential pair can **increase** the valid input range.
+Based on the analysis of the circuit iterations, DC operating points, and performance targets, here is the detailed optimization guide:
+
+---
+
+### **Step 1: Overdrive Voltage ($V_{gs} - V_{th}$) & Biasing Check**
+* **Transistor Detection:**
+  * **Transistor $M_1$ (NMOS):** 
+    * Current state (Iteration 3): $V_{gs} = 0.400\text{ V}$, $V_{th} = 0.403\text{ V}$, giving $V_{ov} = V_{gs} - V_{th} = -0.003\text{ V} < 0\text{ V}$.
+    * $M_1$ is currently operating slightly in the **CUT-OFF / subthreshold region**, which limits transconductance $g_m$ and overall AC gain.
+* **Biasing Adjustment Strategy:**
+  * Since $M_1$ is an **NMOS**, $V_{gs} = V_g - V_s = V_{\text{in}} - 0\text{ V} = V_{\text{in}}$.
+  * To make $V_{gs} - V_{th} > 0$, we must **increase $V_g$ (increase $V_{\text{in}}$)** from $0.40\text{ V}$ to around $0.45\text{ V} - 0.50\text{ V}$ to push $M_1$ firmly into the **saturation region** ($V_{ds} = 0.789\text{ V} \gg V_{dsat} = 0.069\text{ V}$).
+
+---
+
+### **Step 2: Performance Targets vs. Current Status**
+* **AC Gain (Target: $> 20\text{ dB}$):**
+  * Current: $17.523\text{ dB}$ — **Failed** (Needs an improvement of $\sim 2.5\text{ dB}$).
+* **Bandwidth (Target: $> 1,000,000\text{ Hz}$ / $1\text{ MHz}$):**
+  * Current: $1.585\text{ GHz}$ ($1.585 \times 10^9\text{ Hz}$) — **Passed** (Extremely large margin).
+* **Phase Margin (Target: $> 60^\circ$):**
+  * Current: $79.18^\circ$ — **Passed** (Sufficient margin available).
+
+---
+
+### **Step 3: Component Parameter Differences**
+* **Iteration 1:** $M_1$: $W = 1\,\mu\text{m}$, $L = 90\text{ nm}$, $V_{\text{in}} = 0.30\text{ V}$, $R_1 = 50\text{ k}\Omega$.
+* **Iteration 2:** $M_1$: $W = 2\,\mu\text{m}$, $L = 180\text{ nm}$, $V_{\text{in}} = 0.25\text{ V}$, $R_1 = 50\text{ k}\Omega$.
+* **Iteration 3:** $M_1$: $W = 4\,\mu\text{m}$, $L = 180\text{ nm}$, $V_{\text{in}} = 0.40\text{ V}$, $R_1 = 50\text{ k}\Omega$.
+
+---
+
+### **Step 4: Performance Trajectory Analysis**
+* **Gain:** Increased from $-46.861\text{ dB} \rightarrow 5.367\text{ dB} \rightarrow 17.523\text{ dB}$ as $W$ was increased from $1\,\mu\text{m} \rightarrow 2\,\mu\text{m} \rightarrow 4\,\mu\text{m}$ and $V_{\text{in}}$ was brought closer to $V_{th}$.
+* **Bandwidth:** Decreased from $9.999\text{ GHz} \rightarrow 1.585\text{ GHz}$ when $L$ was corrected to $180\text{ nm}$, and remained steady at $1.585\text{ GHz}$.
+* **Phase Margin:** Gradual, controlled reduction from $108.68^\circ \rightarrow 94.43^\circ \rightarrow 79.18^\circ$, remaining well above the $60^\circ$ requirement.
+
+---
+
+### **Step 5: Size & Parameter Optimization Recommendations**
+
+#### **Transistor Width ($W$) & Length ($L$):**
+* **Effect of $W$:** Increasing $W$ of the NMOS input transistor $M_1$ increases aspect ratio $W/L$, boosting transconductance $g_m = \sqrt{2 \mu_n C_{ox} (W/L) I_d}$, which directly increases voltage gain ($A_v \approx -g_m R_1$).
+* **Suggestion:** Increase $W_1$ incrementally from $4\,\mu\text{m}$ to **$5\,\mu\text{m} - 6\,\mu\text{m}$** while keeping $L_1 = 180\text{ nm}$ constant (maintaining $L \ge 180\text{ nm}$ per design rules).
+
+#### **Resistor ($R$):**
+* **Effect of $R_1$:** Load resistance $R_1$ sets the small-signal gain $A_v \approx -g_m R_1$. Currently $R_1 = 50\text{ k}\Omega$. Keeping $R_1$ unchanged or slightly fine-tuning it avoids pulling $M_1$ into triode.
+
+#### **Bias Voltage ($V_{\text{in}}$):**
+* **Effect of $V_{\text{in}}$:** Increasing $V_{\text{in}}$ from $0.40\text{ V}$ to **$0.45\text{ V}$** guarantees $V_{gs} - V_{th} > 0$ ($V_{ov} > 0$), bringing $M_1$ into strong saturation, which maximizes $g_m$ and provides the final gain boost required to cross $20\text{ dB}$.
+
+---
+
+### **Proposed Actionable Modification:**
+According to the analysis, I suggest increasing the DC bias voltage $V_{\text{in}}$ from **$0.40\text{ V}$ to $0.45\text{ V}$** (to ensure $V_{gs} - V_{th} > 0$) and increasing the width $W$ of $M_1$ from **$4\,\mu\text{m}$ to $5\,\mu\text{m}$** to reach the gain target of $> 20\text{ dB}$ while preserving bandwidth and phase margin.
+'''
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 50kOhm
+M1 out in 0 0 nmos l=180nm w=5um
+Vin in 0 DC 0.45V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+'''
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 50kOhm
+M1 out in 0 0 nmos l=180nm w=5um
+Vin in 0 DC 0.45V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: No values found where vgs - vth < 0., ac_gain is 18.201 dB, bandwidth is 1258925408.7 Hz, phase margin is 80.15 degrees, DC operating point: m1: Id = 3.018e-05 A, Vgs = 0.450 V, Vth = 0.429 V, Vov = Vgs - Vth = 0.021 V, Vds = 0.291 V, Vdsat = 0.078 V, saturation margin Vds - Vdsat = 0.213 V, region = SATURATION (correct for amplification). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': False, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': True, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 4 | 2026-11-26 17:11:09 PKT ----------------------
+**Step 1: Detect Parameter Differences**
+- **Transistor M1 (Input Transistor)**: 
+  - Length $L$ was adjusted from 90nm to 180nm.
+  - Width $W$ was progressively increased from 1µm → 2µm → 4µm → 5µm.
+- **Vin (DC Bias Voltage)**:
+  - DC bias voltage was adjusted from 0.3V → 0.25V → 0.4V → 0.45V.
+- **Resistor R1**: Maintained at 50 kΩ.
+
+**Step 2: Detect Performance Differences**
+- **AC Gain**: Increased significantly from -46.861 dB to 5.367 dB, then to 17.523 dB, reaching 18.201 dB.
+- **Bandwidth**: Decreased from ~10 GHz (in triode) to 1.585 GHz, and further down to 1.259 GHz as transistor size increased.
+- **Phase Margin**: Decreased from 108.68° to 94.43°, then to 79.18°, stabilizing at 80.15°.
+- **DC Region**: M1 moved from **TRIODE** (gain collapsed due to low Vds margin) to **CUT-OFF** (near threshold) and finally into **SATURATION** ($V_{ov} = 0.021\text{V}$, $V_{ds} > V_{dsat}$).
+
+**Step 3: Analysis with Target Performance**
+- **Gain (Target > 20 dB)**: **FAILED** (Currently 18.201 dB, close to target, needs slightly higher transconductance $g_m$ or load resistance).
+- **Bandwidth (Target > 1,000,000 Hz)**: **PASSED** (Currently 1.259 GHz, well above 1 MHz).
+- **Phase Margin (Target > 60°)**: **PASSED** (Currently 80.15°, well above 60°).
+
+---
+
+**Step 4: Conclusion**
+
+According to previous results, I find that:
+- **Increasing W and DC bias of the input transistor (M1)** can **increase** gain.
+- **Increasing W and DC bias of the input transistor (M1)** can **decrease** bandwidth.
+- **Increasing W and DC bias of the input transistor (M1)** can **decrease** phase margin.
+- **Increasing W and DC bias of the input transistor (M1)** can **increase** the valid input range (pushing transistor from triode/cut-off into saturation region).
+Here is the detailed step-by-step circuit optimization guide based on the provided results and target specifications:
+
+---
+
+### **Step 1: Detect $V_{gs} - V_{th}$**
+- **Transistor $M_1$ (NMOS)**:
+  - Current Operating Point: $V_{gs} = 0.450\text{ V}$, $V_{th} = 0.429\text{ V}$.
+  - Overdrive Voltage: $V_{ov} = V_{gs} - V_{th} = 0.021\text{ V} > 0$.
+  - Saturation Margin: $V_{ds} - V_{dsat} = 0.291\text{ V} - 0.078\text{ V} = 0.213\text{ V} > 0$.
+  - Region: **SATURATION** (correct operating region for amplification).
+- **Status**: All transistors have $V_{gs} - V_{th} > 0$. $M_1$ is properly biased in the saturation region.
+
+---
+
+### **Step 2: Detect Target vs. Current Performance**
+- **AC Gain**: Current = **18.201 dB** | Target > **20 dB** $\rightarrow$ **FAILED** (Needs an improvement of $\sim 1.8\text{ dB}$).
+- **Bandwidth**: Current = **1.259 GHz** | Target > **1,000,000 Hz (1 MHz)** $\rightarrow$ **PASSED** (Exceeds requirement significantly).
+- **Phase Margin**: Current = **80.15°** | Target > **60°** $\rightarrow$ **PASSED**.
+
+---
+
+### **Step 3: Difference Between Sizes and Parameters Across Iterations**
+- **$M_1$ Length ($L$)**: Adjusted from $90\text{ nm}$ to $180\text{ nm}$ to alleviate short-channel effects and increase output resistance $r_o$.
+- **$M_1$ Width ($W$)**: Increased progressively ($1\mu\text{m} \rightarrow 2\mu\text{m} \rightarrow 4\mu\text{m} \rightarrow 5\mu\text{m}$).
+- **Aspect Ratio ($W/L$)**: Increased from $11.1$ to $27.78$, boosting transconductance $g_m$.
+- **DC Bias Voltage ($V_{in}$)**: Adjusted ($0.3\text{V} \rightarrow 0.25\text{V} \rightarrow 0.40\text{V} \rightarrow 0.45\text{V}$) to shift $M_1$ from TRIODE/CUT-OFF into SATURATION.
+- **Resistor ($R_1$)**: Maintained at $50\text{ k}\Omega$.
+
+---
+
+### **Step 4: Difference Between Performance Results**
+- **Gain**: Increased significantly from $-46.86\text{ dB} \rightarrow 5.37\text{ dB} \rightarrow 17.52\text{ dB} \rightarrow 18.201\text{ dB}$.
+  - Shifting $M_1$ into saturation boosted transconductance $g_m \approx \sqrt{2 \mu_n C_{ox} \frac{W}{L} I_d}$, raising small-signal gain $A_v \approx -g_m (r_o \parallel R_1)$.
+- **Bandwidth**: Decreased from $\sim 10\text{ GHz} \rightarrow 1.585\text{ GHz} \rightarrow 1.259\text{ GHz}$ due to larger parasitic gate capacitance ($C_{gs}, C_{gd}$) with increased $W$, but remains well above the 1 MHz threshold.
+- **Phase Margin**: Stabilized around $80.15^\circ$, ensuring robust closed-loop stability.
+
+---
+
+### **Step 5: Circuit Optimization Suggestions & Parameter Influence Analysis**
+
+#### **Parameter Influence Breakdown:**
+1. **Transistor Width ($W$)**:
+   - Increasing $W$ increases $g_m$, which directly boosts AC gain $A_v = -g_m R_L$.
+   - A larger $W$ slightly increases parasitic capacitances, lowering bandwidth, but bandwidth has a huge margin ($> 1\text{ GHz}$).
+
+2. **Transistor Length ($L$)**:
+   - $L$ is held at the minimal reliable length of $180\text{ nm}$ to maintain high $g_m$ while avoiding severe short-channel channel-length modulation.
+
+3. **Aspect Ratio ($W/L$)**:
+   - Increasing $W/L$ yields higher current density and transconductance for a given overdrive voltage.
+
+4. **Resistor ($R_1$)**:
+   - The voltage gain is proportional to $R_1 \parallel r_o$. However, increasing $R_1$ increases the DC voltage drop $I_d \cdot R_1$, which could pull $V_{ds}$ down and push $M_1$ back into triode if bias isn't carefully controlled.
+
+5. **DC Bias Voltage ($V_{in}$)**:
+   - Setting $V_{in} \approx 0.45\text{V} - 0.46\text{V}$ ensures $V_{gs} > V_{th}$ while keeping $V_{ds} > V_{dsat}$.
+
+---
+
+### **Final Recommendation:**
+To push the AC Gain from **18.201 dB** across the **20 dB** target threshold while preserving bandwidth and phase margin:
+
+- Increase the width $W$ of transistor $M_1$ from **5µm** to **6.5µm** (keeping $L = 180\text{nm}$), or fine-tune $V_{in}$ to slightly increase $g_m$ while ensuring $M_1$ stays in saturation.
+
+**Suggested Action:**
+"According to the suggestion, I decide to change W of M1 from 5u to 6.5u and keep L at 180n."
+```sp
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 50kOhm
+M1 out in 0 0 nmos l=180nm w=6.5um
+Vin in 0 DC 0.45V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+```
+------------------------ result ------------------------
+sp
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 50kOhm
+M1 out in 0 0 nmos l=180nm w=6.5um
+Vin in 0 DC 0.45V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: No values found where vgs - vth < 0., ac_gain is 17.816 dB, bandwidth is 1258925408.7 Hz, phase margin is 76.16 degrees, DC operating point: m1: Id = 3.266e-05 A, Vgs = 0.450 V, Vth = 0.436 V, Vov = Vgs - Vth = 0.014 V, Vds = 0.167 V, Vdsat = 0.075 V, saturation margin Vds - Vdsat = 0.092 V, region = SATURATION (correct for amplification). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': False, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': True, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 5 | 2026-11-26 17:11:52 PKT ----------------------
+**Step 1: Detect the parameter difference in the provided netlists**
+- **Iteration 1 vs 0**: Transistor $M1$ channel length $L$ increased from 90nm to 180nm, width $W$ increased from 1$\mu$m to 2$\mu$m, and input DC bias $V_{in}$ decreased from 0.3V to 0.25V.
+- **Iteration 2 vs 1**: Transistor $M1$ width $W$ increased from 2$\mu$m to 4$\mu$m, and input DC bias $V_{in}$ increased from 0.25V to 0.40V.
+- **Iteration 3 vs 2**: Transistor $M1$ width $W$ increased from 4$\mu$m to 5$\mu$m, and input DC bias $V_{in}$ increased from 0.40V to 0.45V.
+- **Iteration 4 vs 3**: Transistor $M1$ width $W$ increased from 5$\mu$m to 6.5$\mu$m, while $L$ (180nm), $R1$ (50k$\Omega$), and $V_{in}$ DC (0.45V) were maintained.
+
+---
+
+**Step 2: Detect the performance difference**
+- **Gain**: Increased significantly from -46.86 dB (triode region collapse) to 5.367 dB, then to 17.523 dB, peaking at 18.201 dB before slightly dropping to 17.816 dB as $V_{ds}$ decreased.
+- **Bandwidth**: Decreased from ~10 GHz (in triode) down to 1.58 GHz, and then stabilized around 1.26 GHz.
+- **Phase Margin**: Decreased from 108.68° to 94.43°, 79.18°, 80.15°, and finally to 76.16°.
+- **DC Region/Operating Point**: Moved from Triode (-46.86 dB gain) $\rightarrow$ Cut-off (subthreshold) $\rightarrow$ Saturation (gain near 18 dB).
+
+---
+
+**Step 3: Analysis of performance with target values**
+- **Gain**: Current = 17.816 dB (Target > 20 dB) $\rightarrow$ **FAIL** (Close to target).
+- **Bandwidth**: Current = 1,258,925,408.7 Hz (~1.26 GHz) (Target > 1,000,000 Hz) $\rightarrow$ **PASS**.
+- **Phase Margin**: Current = 76.16° (Target > 60°) $\rightarrow$ **PASS**.
+
+---
+
+**Step 4: Analysis of parameter and performance relationships**
+
+Based on the iterations analyzed:
+
+1. **Input Transistor $M1$ ($W$ and $L$):**
+   - **Gain**: Increasing $W$ (when operating in saturation) increases transconductance ($g_m$), which **increases** AC gain. However, if $W$ is increased too much without lowering $R1$ or $V_{in}$, the higher drain current drops $V_{ds}$ ($V_{ds} = V_{dd} - I_d R_1$), driving $M1$ toward the triode region, which **decreases** gain.
+   - **Bandwidth**: Increasing $W$ increases parasitic capacitance ($C_{gs}, C_{gd}$), which **decreases** bandwidth.
+   - **Phase Margin**: Increasing $W$ increases parasitic loading, which **decreases** phase margin.
+
+2. **Input Bias Voltage ($V_{in}$ DC):**
+   - **Gain**: Increasing $V_{in}$ DC brings the transistor out of cut-off/subthreshold into saturation, which **increases** gain significantly. However, excessively high $V_{in}$ pushes the transistor into triode, causing gain to collapse.
+   - **Valid Input Range**: Adjusting $V_{in}$ DC to satisfy $V_{th} < V_{gs} < V_{th} + V_{ds}$ maintains $M1$ within the valid input range (saturation region).
+
+---
+
+### Conclusion
+
+According to previous results, I find that:
+- **Increase $W$** of the input transistor ($M1$) can **increase** gain (when in saturation), but over-increasing $W$ moves the transistor toward triode and **decreases** gain.
+- **Increase $V_{in}$ DC bias** of the input transistor ($M1$) can **increase** gain by moving the transistor from cut-off into saturation, but excessive bias pushes it into triode and **decreases** gain.
+- **Increase $W$** of the input transistor ($M1$) can **decrease** bandwidth due to increased parasitic capacitances.
+- **Increase $W$** of the input transistor ($M1$) can **decrease** phase margin.
+- **Maintaining appropriate $V_{in}$ DC bias and $W$** of the input transistor ($M1$) can **increase** the valid input range by keeping the transistor in the saturation region.
+Based on the provided SPICE iterations and circuit performance logs for the Common-Source (CS) amplifier, here is the detailed step-by-step optimization analysis and design recommendation:
+
+---
+
+### **Step 1: Check $V_{gs} - V_{th}$ and Bias Conditions**
+* **Transistor $M_1$ Status**: 
+  * In the latest iteration (Iteration 4), $M_1$ (NMOS, $W = 6.5\,\mu\text{m}$, $L = 180\text{ nm}$) has:
+    * $V_{gs} = 0.450\text{ V}$, $V_{th} = 0.436\text{ V}$
+    * $V_{gs} - V_{th} = 0.014\text{ V} > 0\text{ V}$
+  * $M_1$ is properly biased above threshold and operates in the **Saturation Region** ($V_{ds} = 0.167\text{ V} > V_{dsat} = 0.075\text{ V}$).
+  * No transistors are currently operating with $V_{gs} - V_{th} < 0$.
+
+---
+
+### **Step 2: Compare Performance Metrics against Targets**
+1. **AC Gain**: 
+   * Current: **17.816 dB**
+   * Target: **> 20 dB** 
+   * **Status**: **FAIL** (Close to target; needs ~2.2 dB boost).
+2. **Bandwidth**: 
+   * Current: **1.259 GHz** ($1,258,925,408\text{ Hz}$)
+   * Target: **> 1 MHz** ($1,000,000\text{ Hz}$)
+   * **Status**: **PASS** (Excess margin available).
+3. **Phase Margin**: 
+   * Current: **76.16°**
+   * Target: **> 60°**
+   * **Status**: **PASS**.
+
+---
+
+### **Step 3: Size & Component Parameter Differences Across Iterations**
+* **$M_1$ Channel Length ($L$)**: Increased from $90\text{ nm} \rightarrow 180\text{ nm}$ in Iteration 1 to reduce channel-length modulation and maintain stability.
+* **$M_1$ Width ($W$)**: Progressed from $1\,\mu\text{m} \rightarrow 2\,\mu\text{m} \rightarrow 4\,\mu\text{m} \rightarrow 5\,\mu\text{m} \rightarrow 6.5\,\mu\text{m}$.
+* **Input DC Bias ($V_{in}$)**: Adjusted from $0.30\text{ V} \rightarrow 0.25\text{ V} \rightarrow 0.40\text{ V} \rightarrow 0.45\text{ V}$.
+* **Load Resistor ($R_1$)**: Remained constant at $50\text{ k}\Omega$.
+
+---
+
+### **Step 4: Performance Trends Analysis**
+1. **$V_{in}$ DC Bias Effect**:
+   * Increasing $V_{in}$ from $0.25\text{ V}$ to $0.45\text{ V}$ moved $M_1$ out of cut-off/subthreshold into saturation, increasing gain dramatically from $5.367\text{ dB}$ to $18.201\text{ dB}$.
+2. **Width ($W$) vs. Gain Trade-off**:
+   * Increasing $W$ from $4\,\mu\text{m}$ to $5\,\mu\text{m}$ at $V_{in} = 0.45\text{ V}$ improved gain from $17.523\text{ dB}$ to $18.201\text{ dB}$ by boosting transconductance ($g_m$).
+   * However, increasing $W$ further from $5\,\mu\text{m}$ to $6.5\,\mu\text{m}$ caused the drain current $I_d$ to rise ($30.18\,\mu\text{A} \rightarrow 32.66\,\mu\text{A}$). This increased the voltage drop across $R_1$, causing $V_{ds}$ to drop from $0.291\text{ V}$ to $0.167\text{ V}$. 
+   * Lower $V_{ds}$ reduces the transistor output resistance $r_o$ and pushes $M_1$ closer to the triode boundary, leading to a small **decrease** in AC gain (from $18.201\text{ dB}$ down to $17.816\text{ dB}$).
+
+---
+
+### **Step 5: Optimization & Parameter Adjustment Strategy**
+
+To achieve the gain target of **> 20 dB** while keeping Bandwidth > 1 MHz and Phase Margin > 60°:
+
+1. **Adjust $M_1$ Width ($W$)**:
+   * Over-sizing $W$ to $6.5\,\mu\text{m}$ pulls $V_{ds}$ too low. Reduce $W$ slightly (e.g., from $6.5\,\mu\text{m}$ to around $5.5\,\mu\text{m}$–$6.0\,\mu\text{m}$) to recover $V_{ds}$ headroom and maximize $r_o$.
+2. **Increase Load Resistance ($R_1$)**:
+   * Small-signal gain for CS amplifier is $A_v \approx -g_m (R_1 \parallel r_o)$.
+   * Since bandwidth is currently ~1.26 GHz (way higher than 1 MHz), we can afford to increase $R_1$ (e.g., from $50\text{ k}\Omega$ to $65\text{ k}\Omega$–$75\text{ k}\Omega$). This directly increases the small-signal gain $A_v$.
+3. **Fine-tune $V_{in}$ DC Bias**:
+   * When increasing $R_1$, lower the DC bias slightly (e.g., from $0.45\text{ V}$ to $0.43\text{ V}$–$0.44\text{ V}$) to maintain $M_1$ deep in saturation ($V_{ds} - V_{dsat} \ge 0.2\text{ V}$).
+
+---
+
+### **Conclusion & Action Suggestion**
+
+According to my observation:
+- AC gain is $17.816\text{ dB}$ and needs to be increased above $20\text{ dB}$.
+- Over-increasing $W$ to $6.5\,\mu\text{m}$ reduced $V_{ds}$ and lowered gain.
+- I suggest slightly decreasing $W$ of $M_1$ from $6.5\,\mu\text{m}$ to $5.5\,\mu\text{m}$ and increasing load resistor $R_1$ from $50\text{ k}\Omega$ to $70\text{ k}\Omega$, while fine-tuning $V_{in}$ DC bias to around $0.43\text{ V}$ to achieve gain $> 20\text{ dB}$.
+```spice
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 65kOhm
+M1 out in 0 0 nmos l=180nm w=5.5um
+Vin in 0 DC 0.44V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+```
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 65kOhm
+M1 out in 0 0 nmos l=180nm w=5.5um
+Vin in 0 DC 0.44V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: No values found where vgs - vth < 0., ac_gain is 18.256 dB, bandwidth is 999999998.7 Hz, phase margin is 73.47 degrees, DC operating point: m1: Id = 2.455e-05 A, Vgs = 0.440 V, Vth = 0.434 V, Vov = Vgs - Vth = 0.006 V, Vds = 0.204 V, Vdsat = 0.072 V, saturation margin Vds - Vdsat = 0.132 V, region = SATURATION (correct for amplification). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': False, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': True, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 6 | 2026-11-26 17:12:33 PKT ----------------------
+### Step 1: Detect parameter differences
+Comparing the netlists across the 5 iterations:
+* **Transistor M1 Width ($W_{M1}$):** Changed from $2\,\mu\text{m} \rightarrow 4\,\mu\text{m} \rightarrow 5\,\mu\text{m} \rightarrow 6.5\,\mu\text{m} \rightarrow 5.5\,\mu\text{m}$.
+* **Transistor M1 Length ($L_{M1}$):** Maintained constant at $180\,\text{nm}$.
+* **Load Resistor ($R_1$):** Constant at $50\,\text{k}\Omega$ for iterations 1–4, increased to $65\,\text{k}\Omega$ in iteration 5.
+* **Input DC Bias Voltage ($V_{in,DC}$):** Increased from $0.25\,\text{V} \rightarrow 0.40\,\text{V} \rightarrow 0.45\,\text{V} \rightarrow 0.45\,\text{V} \rightarrow 0.44\,\text{V}$.
+
+---
+
+### Step 2: Detect performance differences
+* **AC Gain:** Increased from $5.367\,\text{dB}$ (iter 1) to $17.523\,\text{dB}$ (iter 2) and $18.201\,\text{dB}$ (iter 3), slightly dropped to $17.816\,\text{dB}$ (iter 4) when overdrive pushed $V_{ds}$ lower, and reached a peak of $18.256\,\text{dB}$ (iter 5).
+* **Bandwidth:** Decreased from $1584.89\,\text{MHz}$ (iter 1 & 2) to $1258.93\,\text{MHz}$ (iter 3 & 4), and further to $999.99\,\text{MHz}$ (iter 5).
+* **Phase Margin:** Decreased overall from $94.43^\circ$ (iter 1) down to $73.47^\circ$ (iter 5).
+* **DC Operating Region:** Shifted from **CUT-OFF** ($V_{ov} < 0$) in iterations 1 & 2 to **SATURATION** ($V_{ov} > 0$) in iterations 3–5.
+
+---
+
+### Step 3: Analysis of performance with target values
+* **Gain:** Target is $> 20\,\text{dB}$. Current maximum is $18.256\,\text{dB}$. **FAILED** (close, missing $\approx 1.74\,\text{dB}$).
+* **Bandwidth:** Target is $> 1,000,000\,\text{Hz}$ ($1\,\text{MHz}$). Current bandwidth is $\approx 1\,\text{GHz}$. **PASSED** (well above requirement).
+* **Phase Margin:** Target is $> 60^\circ$. Current values range from $73.47^\circ$ to $94.43^\circ$. **PASSED**.
+
+---
+
+### Step 4: Relationship between parameters and performance
+
+Assistant: 
+According to previous results, I find that:
+* **Increasing W of input transistor M1** (up to saturation limit) and **increasing R1 of load resistor** can **increase** gain.
+* **Increasing W of input transistor M1** and **increasing R1 of load resistor** can **decrease** bandwidth.
+* **Increasing W of input transistor M1** and **increasing Vin DC bias voltage** can **decrease** phase margin.
+* **Increasing Vin DC bias voltage** and **increasing W of input transistor M1** can **increase** (improve) the valid input range by shifting the transistor from CUT-OFF to SATURATION region.
+Based on the performance metrics, DC operating points, and parameter history across iterations, here is the detailed circuit optimization guide for the Common-Source (CS) amplifier:
+
+---
+
+### **Step 1: Detect $V_{gs} - V_{th}$ of Transistors**
+* In the latest iteration (Iteration 5):
+  * **$M_1$ (NMOS):** $V_{gs} = 0.440\,\text{V}$, $V_{th} = 0.434\,\text{V} \implies V_{ov} = V_{gs} - V_{th} = +0.006\,\text{V} > 0$.
+  * $V_{ds} = 0.204\,\text{V} > V_{dsat} = 0.072\,\text{V}$, so $M_1$ is operating correctly in the **SATURATION** region with a positive overdrive voltage ($V_{ov} > 0$).
+* No PMOS transistors exist in this topology. All transistors currently satisfy $V_{gs} - V_{th} > 0$.
+
+---
+
+### **Step 2: Detect Target vs. Current Performance Gaps**
+1. **AC Gain:**
+   * **Current:** $18.256\,\text{dB}$
+   * **Target:** $> 20.0\,\text{dB}$
+   * **Status:** **FAILED** (Short by $\approx 1.74\,\text{dB}$). This is the primary parameter requiring optimization.
+2. **Bandwidth:**
+   * **Current:** $999.99\,\text{MHz}$ ($9.99 \times 10^8\,\text{Hz}$)
+   * **Target:** $> 1.0\,\text{MHz}$ ($1.0 \times 10^6\,\text{Hz}$)
+   * **Status:** **PASSED** (Significantly exceeds requirement).
+3. **Phase Margin:**
+   * **Current:** $73.47^\circ$
+   * **Target:** $> 60.0^\circ$
+   * **Status:** **PASSED**.
+
+---
+
+### **Step 3: Difference Between Component Sizes**
+* **$W_{M1}$ / $L_{M1}$:** $W_{M1}$ was tested from $2.0\,\mu\text{m}$ up to $6.5\,\mu\text{m}$, currently set at $5.5\,\mu\text{m}$. $L_{M1}$ has remained constant at $180\,\text{nm}$.
+* **Load Resistor ($R_1$):** Increased from $50\,\text{k}\Omega$ to $65\,\text{k}\Omega$.
+* **Bias Voltage ($V_{in,DC}$):** Adjusted from $0.25\,\text{V}$ up to $0.45\,\text{V}$, currently set to $0.44\,\text{V}$.
+
+---
+
+### **Step 4: Difference Between Performance Results**
+* Moving $M_1$ from CUT-OFF ($V_{in}=0.25\,\text{V}$) into SATURATION ($V_{in}=0.44\,\text{V}$–$0.45\,\text{V}$) increased AC gain from $5.37\,\text{dB}$ to over $18\,\text{dB}$.
+* Increasing $R_1$ from $50\,\text{k}\Omega$ to $65\,\text{k}\Omega$ boosted low-frequency gain while reducing overall DC current ($I_d$ dropped from $30.18\,\mu\text{A}$ to $24.55\,\mu\text{A}$).
+* Bandwidth decreased slightly from $1.58\,\text{GHz}$ to $999.99\,\text{MHz}$ due to higher $R_1$ and output pole shift, but remains vastly higher than the $1\,\text{MHz}$ requirement.
+
+---
+
+### **Step 5: Parameter Impact Analysis & Optimization Strategy**
+
+#### **Component Parameter Analysis:**
+1. **Transistor Width ($W_{M1}$):**
+   * Increasing $W_{M1}$ increases transconductance ($g_m \propto \sqrt{W/L \cdot I_d}$), which directly enhances small-signal voltage gain ($A_v \approx g_m \cdot (R_1 \parallel r_{o1})$).
+   * Parasitic capacitances increase with larger $W$, reducing bandwidth, but bandwidth has a huge headroom ($\approx 1000\times$ target).
+2. **Transistor Length ($L_{M1}$):**
+   * Increasing $L_{M1}$ improves output resistance ($r_{o1} \propto L$), reducing channel-length modulation ($\lambda$) and boosting gain.
+   * To maintain aspect ratio and transconductance performance, $W$ and $L$ should be scaled together.
+3. **Load Resistance ($R_1$):**
+   * Small-signal gain $A_v \approx g_m R_1$. Increasing $R_1$ provides a straightforward increase in AC gain.
+   * However, larger $R_1$ reduces $V_{ds} = V_{DD} - I_d R_1$. $V_{ds}$ must remain above $V_{dsat}$ to keep $M_1$ in saturation.
+4. **Input Bias Voltage ($V_{in,DC}$):**
+   * Fine-tuning $V_{in,DC}$ controls $I_d$ and ensures $M_1$ stays in saturation with an adequate saturation margin ($V_{ds} - V_{dsat} > 0$).
+
+#### **Optimization Suggestion:**
+To bridge the remaining $1.74\,\text{dB}$ gain deficit to exceed $20\,\text{dB}$:
+1. Increase $R_1$ from $65\,\text{k}\Omega$ to $80\,\text{k}\Omega$ to directly raise the load impedance and gain.
+2. Scale $W_{M1}$ to $7.0\,\mu\text{m}$ and $L_{M1}$ to $200\,\text{nm}$ to maintain a strong aspect ratio while improving output resistance $r_{o1}$.
+3. Adjust $V_{in,DC}$ slightly to $0.43\,\text{V}$ to maintain an optimal DC operating point and prevent $M_1$ from entering the triode region.
+
+---
+
+According to the suggestion, I decide to change $W$ of M1 from 5.5um to 7um, $L$ of M1 from 180nm to 200nm, load resistor R1 from 65kOhm to 80kOhm, and Vin DC bias voltage from 0.44V to 0.43V.
+```spice
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 80kOhm
+M1 out in 0 0 nmos l=200nm w=7um
+Vin in 0 DC 0.43V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+```
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 80kOhm
+M1 out in 0 0 nmos l=200nm w=7um
+Vin in 0 DC 0.43V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: vgs - vth value of m1: -0.0402, ac_gain is 19.762 dB, bandwidth is 501187232.7 Hz, phase margin is 66.66 degrees, DC operating point: m1: Id = 1.340e-05 A, Vgs = 0.430 V, Vth = 0.470 V, Vov = Vgs - Vth = -0.040 V, Vds = 0.728 V, Vdsat = 0.057 V, saturation margin Vds - Vdsat = 0.671 V, region = CUT-OFF (vgs < vth). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': True, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': False, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 7 | 2026-11-26 17:13:23 PKT ----------------------
+**Step 1: Parameter Difference Detection**
+By analyzing the provided netlists across the iterations:
+- **Resistor Load ($R_1$):** Increased from $50\text{ k}\Omega \rightarrow 65\text{ k}\Omega \rightarrow 80\text{ k}\Omega$.
+- **Input Transistor $M_1$ Width ($W$):** Adjusted from $4\mu\text{m} \rightarrow 5\mu\text{m} \rightarrow 6.5\mu\text{m} \rightarrow 5.5\mu\text{m} \rightarrow 7\mu\text{m}$.
+- **Input Transistor $M_1$ Length ($L$):** Increased from $180\text{nm}$ to $200\text{nm}$ in the last iteration.
+- **Input DC Bias ($V_{in}$):** Adjusted between $0.4\text{V}$ and $0.45\text{V}$.
+
+---
+
+**Step 2: Performance Difference Detection**
+- **Gain:** Increased from $17.523\text{ dB}$ up to $19.762\text{ dB}$.
+- **Bandwidth:** Decreased from $1584.89\text{ MHz}$ down to $501.19\text{ MHz}$.
+- **Phase Margin:** Decreased from $79.18^\circ$ down to $66.66^\circ$.
+
+---
+
+**Step 3: Performance Analysis vs Target Values**
+- **Gain (Target > 20 dB):** Failed in runs 1–4, passed/reached close to target in run 5 ($19.762\text{ dB}$).
+- **Bandwidth (Target > 1,000,000 Hz):** Passed in all iterations ($501\text{ MHz}$ to $1584\text{ MHz}$, well above $1\text{ MHz}$).
+- **Phase Margin (Target > 60°):** Passed in all iterations ($66.66^\circ$ to $80.15^\circ$, all above $60^\circ$).
+
+---
+
+**Step 4: Relationship Analysis**
+- Increasing the load resistance $R_1$ increases the total output impedance $R_{out} \approx R_1 \parallel r_{o1}$, which directly increases voltage gain ($A_v \approx g_m R_{out}$), but decreases bandwidth due to the larger $R_{out} C_{out}$ time constant.
+- Increasing the width $W$ and length $L$ of input transistor $M_1$ along with increasing $R_1$ boosts transconductance $g_m$ and transistor output resistance $r_o$, increasing gain while decreasing bandwidth and phase margin.
+
+---
+
+Assistant: 
+According to pervious results, I find that:
+- **increase** $R_1$ of load can **increase** gain.
+- **increase** $W$ and $L$ of input transistor $M_1$ can **increase** gain.
+- **increase** $R_1$ of load can **decrease** bandwidth.
+- **increase** $W$ and $L$ of input transistor $M_1$ can **decrease** bandwidth.
+- **increase** $R_1$ of load can **decrease** phase margin.
+- **increase** $W$ and $L$ of input transistor $M_1$ can **decrease** phase margin.
+- **maintain** DC bias voltage $V_{in}$ within the proper saturation region can **maintain** the valid input range.
+Here is the detailed circuit optimization guide step by step:
+
+---
+
+### **Step 1: Detect $V_{gs} - V_{th}$ of Transistors**
+* **Current Status in Latest Run (Run 5):**
+  * **Transistor:** $M_1$ (NMOS)
+  * **Size:** $W = 7\mu\text{m}$, $L = 200\text{nm}$
+  * **Bias Voltage:** $V_{in} = 0.43\text{V}$ ($V_{gs} = 0.43\text{V}$, $V_{th} = 0.470\text{V}$)
+  * **$V_{ov} = V_{gs} - V_{th}$:** $-0.0402\text{V} < 0$ (Transistor $M_1$ is in the **CUT-OFF** region).
+* **Correction Measures:**
+  * For NMOS transistor $M_1$, $V_{gs} = V_g - V_s = V_{in} - 0$. 
+  * Since $V_{gs} - V_{th} < 0$, we must increase the gate bias voltage $V_{in}$ to at least **$0.45\text{V} - 0.46\text{V}$** to raise $V_g$, ensuring $V_{gs} > V_{th}$ so that $M_1$ operates correctly in the **SATURATION** region.
+
+---
+
+### **Step 2: Detect Performance to be Improved**
+* **Current Performance (Run 5):**
+  * **Gain:** $19.762\text{ dB}$ (Target $> 20\text{ dB}$)
+  * **Bandwidth:** $501.19\text{ MHz}$ (Target $> 1\text{ MHz}$) — **PASS**
+  * **Phase Margin:** $66.66^\circ$ (Target $> 60^\circ$) — **PASS**
+* **Target Focus:**
+  * The main objective is to push the voltage gain robustly above **$20\text{ dB}$** while maintaining proper DC bias ($V_{gs} - V_{th} > 0$) and preserving bandwidth ($> 1\text{ MHz}$) and phase margin ($> 60^\circ$).
+
+---
+
+### **Step 3: Difference between Component Sizes Across Iterations**
+* **Resistor Load ($R_1$):** Increased step-by-step from $50\text{ k}\Omega \rightarrow 65\text{ k}\Omega \rightarrow 80\text{ k}\Omega$.
+* **Width of $M_1$ ($W$):** Adjusted across runs: $4\mu\text{m} \rightarrow 5\mu\text{m} \rightarrow 6.5\mu\text{m} \rightarrow 5.5\mu\text{m} \rightarrow 7\mu\text{m}$.
+* **Length of $M_1$ ($L$):** Increased from $180\text{nm}$ to $200\text{nm}$ in the last iteration.
+* **Input DC Bias ($V_{in}$):** Adjusted between $0.40\text{V}$ and $0.45\text{V}$.
+
+---
+
+### **Step 4: Performance Differences and Analysis**
+* **Gain:** Increased steadily from $17.523\text{ dB}$ up to $19.762\text{ dB}$ as $R_1$ and $W_1$ were increased.
+* **Bandwidth:** Decreased from $1584.89\text{ MHz}$ down to $501.19\text{ MHz}$ due to increased output load resistance $R_{out} \approx R_1 \parallel r_{o1}$, but remains well above the $1\text{ MHz}$ target.
+* **Phase Margin:** Decreased from $79.18^\circ$ to $66.66^\circ$, remaining comfortably within safe margin limits ($> 60^\circ$).
+
+---
+
+### **Step 5: Parameter Influence Analysis & Optimization Suggestions**
+
+1. **Gate DC Bias Voltage ($V_{in}$):**
+   * *Analysis:* In Run 5, reducing $V_{in}$ to $0.43\text{V}$ forced $M_1$ into cut-off ($V_{gs} < V_{th}$).
+   * *Suggestion:* Increase $V_{in}$ slightly to **$0.45\text{V}$** to restore $V_{gs} - V_{th} > 0$ and place $M_1$ safely back into saturation.
+
+2. **Transistor Width ($W$) & Length ($L$):**
+   * *Analysis:* Transconductance $g_m \propto \sqrt{2 \mu_n C_{ox} (W/L) I_d}$. Increasing $W$ increases $g_m$, which directly boosts the small-signal voltage gain $A_v \approx -g_m (R_1 \parallel r_{o1})$.
+   * *Suggestion:* Increase $W$ of $M_1$ slightly from $7\mu\text{m}$ to **$8\mu\text{m}$** while keeping $L = 200\text{nm}$ to maintain a proper $W/L$ ratio.
+
+3. **Load Resistance ($R_1$):**
+   * *Analysis:* Gain is directly proportional to load resistance $R_1$. However, excessively large $R_1$ drops too much DC voltage across $R_1$, potentially driving $M_1$ out of saturation into the triode region.
+   * *Suggestion:* Adjust $R_1$ to **$75\text{ k}\Omega$** to balance maximum output impedance and maintain adequate drain voltage margin ($V_{ds} > V_{dsat}$).
+
+---
+
+According to the suggestion, I decide to change $V_{in}$ from $0.43\text{V}$ to $0.45\text{V}$, $W$ of $M_1$ from $7\mu\text{m}$ to $8\mu\text{m}$, $L$ of $M_1$ from $200\text{nm}$ to $200\text{nm}$, and $R_1$ from $80\text{k}\Omega$ to $75\text{k}\Omega$.
+```spice
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 75kOhm
+M1 out in 0 0 nmos l=200nm w=8um
+Vin in 0 DC 0.45V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+```
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 75kOhm
+M1 out in 0 0 nmos l=200nm w=8um
+Vin in 0 DC 0.45V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: vgs - vth value of m1: -0.0283, ac_gain is 20.197 dB, bandwidth is 501187232.7 Hz, phase margin is 68.51 degrees, DC operating point: m1: Id = 1.742e-05 A, Vgs = 0.450 V, Vth = 0.478 V, Vov = Vgs - Vth = -0.028 V, Vds = 0.494 V, Vdsat = 0.061 V, saturation margin Vds - Vdsat = 0.433 V, region = CUT-OFF (vgs < vth). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': True, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': False, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 8 | 2026-11-26 17:14:06 PKT ----------------------
+**Step 1: Detect the parameter difference in the provided netlists**
+ across the 5 iterations:
+- **Resistor $R_1$**: Changed from 50k $\Omega \rightarrow 50\text{k}\Omega \rightarrow 65\text{k}\Omega \rightarrow 80\text{k}\Omega \rightarrow 75\text{k}\Omega$.
+- **Transistor $M_1$ Length ($L$)**: Changed from 180nm (netlists 1–3) to 200nm (netlists 4–5).
+- **Transistor $M_1$ Width ($W$)**: Changed from 5$\mu$m $\rightarrow 6.5\mu\text{m} \rightarrow 5.5\mu\text{m} \rightarrow 7\mu\text{m} \rightarrow 8\mu\text{m}$.
+- **Input DC Bias ($V_{in}$)**: Varied between 0.43V, 0.44V, and 0.45V.
+
+---
+
+**Step 2: Detect the performance difference**
+- **AC Gain**: Increased from 18.201 dB to 20.197 dB (peak at Netlist 5).
+- **Bandwidth**: Decreased from 1.259 GHz down to 501.19 MHz.
+- **Phase Margin**: Decreased from 80.15° to 68.51°.
+
+---
+
+**Step 3: Analysis of performance with target values**
+- **Target Gain**: $> 20\text{ dB}$. 
+  - Netlists 1–3 failed ($< 18.3\text{ dB}$).
+  - Netlist 4 reached 19.762 dB (close).
+  - Netlist 5 passed with **20.197 dB**.
+- **Target Bandwidth**: $> 1\text{ MHz}$ ($1,000,000\text{ Hz}$). 
+  - **All netlists passed** (all are above $500\text{ MHz}$).
+- **Target Phase Margin**: $> 60^\circ$. 
+  - **All netlists passed** (all are between $66.66^\circ$ and $80.15^\circ$).
+
+---
+
+**Step 4: Relationship analysis between parameters and performance**
+
+1. **Load Resistor ($R_1$)**:
+   - Increasing $R_1$ increases the small-signal gain ($A_v \approx -g_m R_1$).
+   - Increasing $R_1$ increases the $RC$ time constant at the output node, decreasing bandwidth.
+2. **Transistor Channel Length ($L$)**:
+   - Increasing $L$ (from 180nm to 200nm) increases the transistor output resistance $r_o$ and reduces short-channel effects, which helps increase the overall gain.
+   - Larger $L$ increases parasitic capacitances, slightly decreasing the bandwidth and phase margin.
+3. **Transistor Width ($W$) and DC Bias ($V_{in}$)**:
+   - Increasing $W$ and $V_{in}$ increases transconductance $g_m$, which contributes to higher gain when properly biased in saturation/subthreshold.
+
+---
+
+### Conclusion:
+
+According to pervious results, I find that:
+- **increase** value of load resistor $R_1$ and $L$ of transistor $M_1$ can **increase** gain.
+- **increase** value of load resistor $R_1$ and $L$ of transistor $M_1$ can **decrease** bandwidth.
+- **increase** value of load resistor $R_1$ and $L$ of transistor $M_1$ can **decrease** phase margin.
+- **increase** DC bias of input $V_{in}$ within saturation margin can **increase** gain.
+Here is the detailed circuit optimization guide based on the provided simulation results and circuit parameters:
+
+---
+
+### **Step 1: Detect $V_{gs} - V_{th}$ and Correct Biasing**
+* **Observation:** In the current iteration (Netlist 5), transistor $M_1$ has $V_{gs} - V_{th} = -0.0283\text{ V} < 0$ ($V_{gs} = 0.450\text{ V}$, $V_{th} = 0.478\text{ V}$). 
+* **Transistor Identification:**
+  * **Transistor:** $M_1$
+  * **Type:** NMOS transistor
+  * **Current Size:** $L = 200\text{ nm}$, $W = 8\mu\text{m}$
+  * **Connected Bias Voltage:** $V_{in} = 0.45\text{ V}$ (DC), $V_s = 0\text{ V}$ (Ground)
+* **Diagnosis & Corrective Measures:** 
+  * For an NMOS transistor, $V_{gs} = V_g - V_s$. Since $V_{gs} - V_{th} < 0$, $M_1$ is currently operating in the **CUT-OFF / subthreshold** region.
+  * To ensure proper biasing ($V_{gs} - V_{th} > 0$) and push $M_1$ into the **SATURATION** region, we must increase $V_g$ by increasing the input DC bias voltage $V_{in}$ (e.g., from $0.45\text{ V}$ up to $0.48\text{ V} \sim 0.50\text{ V}$).
+
+---
+
+### **Step 2: Performance Evaluation Against Targets**
+* **Target vs. Current Results:**
+  * **AC Gain Target:** $> 20\text{ dB}$ 
+    * *Current:* $20.197\text{ dB}$ (Passed, but achieved while $M_1$ was in subthreshold).
+  * **Bandwidth Target:** $> 1\text{ MHz}$ 
+    * *Current:* $501.19\text{ MHz}$ (Passed by a large margin).
+  * **Phase Margin Target:** $> 60^\circ$ 
+    * *Current:* $68.51^\circ$ (Passed).
+* **Primary Optimization Goal:** 
+  * Re-bias $M_1$ into saturation with $V_{gs} - V_{th} > 0$ while maintaining **AC Gain $> 20\text{ dB}$**, **Bandwidth $> 1\text{ MHz}$**, and **Phase Margin $> 60^\circ$**.
+
+---
+
+### **Step 3: Difference Between Component Sizes Across Iterations**
+* **Resistor $R_1$:** $50\text{ k}\Omega \rightarrow 50\text{ k}\Omega \rightarrow 65\text{ k}\Omega \rightarrow 80\text{ k}\Omega \rightarrow 75\text{ k}\Omega$.
+* **Transistor Length ($L_1$):** Increased from $180\text{ nm}$ (Netlists 1–3) to $200\text{ nm}$ (Netlists 4–5).
+* **Transistor Width ($W_1$):** $5.0\mu\text{m} \rightarrow 6.5\mu\text{m} \rightarrow 5.5\mu\text{m} \rightarrow 7.0\mu\text{m} \rightarrow 8.0\mu\text{m}$.
+* **DC Bias ($V_{in}$):** Varied between $0.43\text{ V}$, $0.44\text{ V}$, and $0.45\text{ V}$.
+
+---
+
+### **Step 4: Difference Between Performance Results**
+* **AC Gain:** $18.201\text{ dB} \rightarrow 17.816\text{ dB} \rightarrow 18.256\text{ dB} \rightarrow 19.762\text{ dB} \rightarrow 20.197\text{ dB}$.
+  * Gain increased significantly when $L_1$ was increased to $200\text{ nm}$ and $R_1$ was scaled up to $\ge 75\text{ k}\Omega$.
+* **Bandwidth:** $1.259\text{ GHz} \rightarrow 1.259\text{ GHz} \rightarrow 1.000\text{ GHz} \rightarrow 501.19\text{ MHz} \rightarrow 501.19\text{ MHz}$.
+  * Bandwidth decreased as $R_1$ and transistor parasitic capacitances ($W \cdot L$) increased, but remains far above the $1\text{ MHz}$ requirement.
+* **Phase Margin:** $80.15^\circ \rightarrow 76.16^\circ \rightarrow 73.47^\circ \rightarrow 66.66^\circ \rightarrow 68.51^\circ$.
+
+---
+
+### **Step 5: Parameter-Performance Relationship & Component Sizing Suggestions**
+
+#### 1. **Separate Influence of Component Parameters:**
+* **Channel Length ($L$):** Increasing $L$ from $180\text{ nm}$ to $200\text{ nm}$ increases transistor output resistance $r_o$ and mitigates short-channel effects, boosting intrinsic gain ($g_m r_o$) and overall AC gain.
+* **Channel Width ($W$):** Increasing $W$ increases transconductance $g_m = \sqrt{2 \mu_n C_{ox} (W/L) I_d}$, which elevates voltage gain ($A_v \approx -g_m (r_o \parallel R_1)$). However, larger $W$ increases gate parasitic capacitances ($C_{gs}, C_{gd}$), slightly reducing phase margin.
+* **Aspect Ratio ($W/L$):** To keep M1 well-proportioned, $W$ and $L$ should be adjusted together in small steps. *(Note: If PMOS devices are added in future iterations, $W_{pmos} \ge 2 \times W_{nmos}$ must be maintained due to lower hole mobility).*
+* **Load Resistor ($R_1$):** Increasing $R_1$ directly increases small-signal gain $A_v \approx -g_m R_1$. However, higher $R_1$ increases the RC pole at the output node ($f_p = \frac{1}{2\pi R_1 C_{out}}$), lowering bandwidth.
+* **Capacitance ($C$):** Parasitic capacitances at the output node scale with $W_1 \cdot L_1$. Keeping $W_1$ moderately sized prevents excessive phase margin degradation.
+
+#### 2. **Suggested Size & Bias Adjustments:**
+1. **Increase Input DC Bias ($V_{in}$):** Change $V_{in}$ from $0.45\text{ V}$ to **$0.48\text{ V} - 0.50\text{ V}$** to make $V_{gs} - V_{th} > 0$, ensuring $M_1$ operates fully in saturation.
+2. **Fine-tune Transistor Width ($W_1$) and Length ($L_1$):** Maintain $L_1 = 200\text{ nm}$ and adjust $W_1$ to around **$8.5\mu\text{m} - 9.0\mu\text{m}$** in tandem with the higher $V_{in}$ to maintain high transconductance $g_m$.
+3. **Adjust Load Resistor ($R_1$):** Keep $R_1$ around **$70\text{ k}\Omega - 75\text{ k}\Omega$** to preserve a high AC gain (> 20 dB) without compromising bandwidth or headroom.
+
+According to my observation, $M_1$ is currently in cut-off because $V_{gs} - V_{th} = -0.0283\text{ V} < 0$. Therefore, I suggest increasing the input DC bias $V_{in}$ from $0.45\text{ V}$ to $0.49\text{ V}$ to ensure correct saturation biasing, while slightly increasing $W_1$ from $8.0\mu\text{m}$ to $8.5\mu\text{m}$ and keeping $L_1 = 200\text{ nm}$ and $R_1 = 75\text{ k}\Omega$ to maintain gain $> 20\text{ dB}$.
+```spice
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 75kOhm
+M1 out in 0 0 nmos l=200nm w=8.5um
+Vin in 0 DC 0.49V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+```
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 75kOhm
+M1 out in 0 0 nmos l=200nm w=8.5um
+Vin in 0 DC 0.49V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: vgs - vth value of m1: -0.0025, ac_gain is 12.659 dB, bandwidth is 1258925408.7 Hz, phase margin is 77.46 degrees, DC operating point: m1: Id = 2.293e-05 A, Vgs = 0.490 V, Vth = 0.493 V, Vov = Vgs - Vth = -0.003 V, Vds = 0.080 V, Vdsat = 0.069 V, saturation margin Vds - Vdsat = 0.011 V, region = CUT-OFF (vgs < vth). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': False, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': False, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 9 | 2026-11-26 17:14:53 PKT ----------------------
+Here is the detailed step-by-step analysis based on the provided simulation runs:
+
+---
+
+### Step 1: Parameter Differences Analysis
+Across the 5 iterations, several key parameters of the CS amplifier (common-source stage with NMOS M1, load resistor R1, and input DC bias Vin) were modified:
+- **Load Resistor (R1):** Changed from 50kΩ (Run 1) $\rightarrow$ 65kΩ (Run 2) $\rightarrow$ 80kΩ (Run 3) $\rightarrow$ 75kΩ (Run 4 & 5).
+- **Transistor M1 Width (W):** Adjusted from 6.5µm $\rightarrow$ 5.5µm $\rightarrow$ 7µm $\rightarrow$ 8µm $\rightarrow$ 8.5µm.
+- **Transistor M1 Length (L):** Increased from 180nm (Run 1 & 2) to 200nm (Run 3, 4, 5).
+- **Input DC Bias Voltage (Vin DC):** Varied from 0.45V $\rightarrow$ 0.44V $\rightarrow$ 0.43V $\rightarrow$ 0.45V $\rightarrow$ 0.49V.
+
+---
+
+### Step 2: Performance Differences Analysis
+1. **Gain:** 
+   - Increased from **17.816 dB** (Run 1) to a peak of **20.197 dB** (Run 4) as R1 and M1 W were increased while keeping the transistor in saturation.
+   - Dropped significantly to **12.659 dB** (Run 5) when Vin was raised to 0.49V because $V_{ds}$ dropped to 0.080V, pushing the NMOS into the linear/triode region.
+2. **Bandwidth:** 
+   - High initial bandwidth of **1.259 GHz** (Run 1) decreased to **501.18 MHz** (Run 3 & 4) due to higher R1 value increasing the RC output node time constant.
+   - Increased back to **1.259 GHz** in Run 5 as output resistance dropped in triode region.
+3. **Phase Margin:**
+   - Varied between **66.66°** and **77.46°**, remaining well above 60° across all test cases.
+
+---
+
+### Step 3: Performance Target Evaluation
+- **Target Specifications:** Gain > 20 dB, Bandwidth > 1,000,000 Hz (1 MHz), Phase Margin > 60°.
+- **Evaluation:**
+  - **Run 1, 2, 5:** Failed Gain requirement (< 20 dB).
+  - **Run 3:** Achieved 19.762 dB gain (close to target), passed BW and PM.
+  - **Run 4:** Achieved **Gain = 20.197 dB**, **BW = 501.18 MHz**, **PM = 68.51°**. **All targets PASSED!**
+
+---
+
+### Step 4: Parameter-Performance Relationships & Conclusion
+
+Assistant:
+According to pervious results, I find that:
+- **Increase load resistor R1** of load can **increase gain**, **decrease bandwidth**, and **maintain/slightly decrease phase margin**.
+- **Increase W of input transistor M1** (while maintaining saturation region) can **increase gain**, **decrease bandwidth**, and **maintain phase margin**.
+- **Increase L of input transistor M1** can **increase gain** (by increasing channel length modulation parameter $r_o$), **decrease bandwidth**, and **maintain phase margin**.
+- **Excessive increase in Vin DC bias** (pushing transistor from saturation to triode) can **significantly decrease gain**, **increase bandwidth**, and **increase phase margin**.
+Based on the step-by-step analysis procedure and the results from previous runs:
+
+---
+
+### Step 1: $V_{gs} - V_{th}$ Analysis & DC Biasing
+- **Observation:** In the latest run (Run 5), transistor **$M_1$** (NMOS, $W = 8.5\ \mu\text{m}, L = 200\text{ nm}$) has $V_{gs} - V_{th} = -0.0025\text{ V} < 0$ ($V_{gs} = 0.490\text{ V}, V_{th} = 0.493\text{ V}$).
+- **Analysis:** For NMOS transistor $M_1$, $V_{gs} = V_{in} - 0 = 0.49\text{ V}$. Since $V_{gs} - V_{th} < 0$, the transistor is operating in subthreshold/cut-off. To ensure $V_{gs} - V_{th} > 0$, we need to increase the gate bias voltage $V_{in}$. However, as observed in Run 5, simply increasing $V_{in}$ with a large $W$ ($8.5\ \mu\text{m}$) and large $R_1$ ($75\text{ k}\Omega$) caused $V_{ds}$ to drop to $0.080\text{ V}$, pushing $M_1$ toward the triode region.
+- **Correction:** We should increase $V_{in}$ DC bias (e.g., to $0.51\text{ V}$) to ensure $V_{gs} > V_{th}$, while simultaneously reducing $W$ slightly (e.g., to $6.5\ \mu\text{m}$) and reducing $R_1$ (e.g., to $60\text{ k}\Omega$) to prevent $V_{ds}$ from dropping too low, keeping $M_1$ safely in the saturation region ($V_{ds} > V_{dsat}$).
+
+---
+
+### Step 2: Performance Evaluation vs. Targets
+- **Target Specifications:**
+  - Gain > 20 dB
+  - Bandwidth > 1 MHz ($1,000,000\text{ Hz}$)
+  - Phase Margin > 60°
+- **Current Performance (Run 5):**
+  - **Gain:** 12.659 dB (**FAILED**, target > 20 dB)
+  - **Bandwidth:** 1.259 GHz (**PASSED**)
+  - **Phase Margin:** 77.46° (**PASSED**)
+- **Focus:** The primary goal is to restore and improve the **Gain** to > 20 dB while maintaining correct saturation biasing.
+
+---
+
+### Step 3: Size Differences Analysis
+- Transistor $M_1$ Width ($W$): Changed from $6.5\ \mu\text{m} \rightarrow 5.5\ \mu\text{m} \rightarrow 7\ \mu\text{m} \rightarrow 8\ \mu\text{m} \rightarrow 8.5\ \mu\text{m}$.
+- Transistor $M_1$ Length ($L$): Increased from $180\text{ nm} \rightarrow 200\text{ nm}$.
+- Load Resistor ($R_1$): Adjusted across $50\text{ k}\Omega \rightarrow 65\text{ k}\Omega \rightarrow 80\text{ k}\Omega \rightarrow 75\text{ k}\Omega$.
+
+---
+
+### Step 4: Performance Differences Analysis
+- In **Run 4**, with $W = 8\ \mu\text{m}, L = 200\text{ nm}, R_1 = 75\text{ k}\Omega$, Gain reached **20.197 dB**, but $V_{gs} - V_{th}$ was $-0.028\text{ V}$.
+- In **Run 5**, increasing $V_{in}$ DC from $0.45\text{ V}$ to $0.49\text{ V}$ pulled $V_{ds}$ down from $0.494\text{ V}$ to $0.080\text{ V}$, causing a drastic drop in Gain from 20.197 dB down to **12.659 dB** due to low output impedance in triode region.
+
+---
+
+### Step 5: Optimization & Parameter Adjustment Strategy
+- To achieve $V_{gs} - V_{th} > 0$ while maintaining high gain (> 20 dB):
+  1. Increase $V_{in}$ DC bias to **$0.51\text{ V}$** so that $V_{gs} > V_{th}$.
+  2. Reduce $W$ of $M_1$ from $8.5\ \mu\text{m}$ to **$6.5\ \mu\text{m}$** and $R_1$ from $75\text{ k}\Omega$ to **$60\text{ k}\Omega$** to prevent excessive DC current drop across $R_1$, raising $V_{ds}$ back into the saturation region where $g_m \cdot (r_o \parallel R_1)$ provides the desired high gain.
+
+---
+
+According to the suggestion, I decide to change $W$ of M1 from 8.5u to 6.5u, $L$ of M1 from 200n to 200n, $R_1$ from 75kOhm to 60kOhm, and DC bias of Vin from 0.49V to 0.51V.
+```spice
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 60kOhm
+M1 out in 0 0 nmos l=200nm w=6.5um
+Vin in 0 DC 0.51V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+```
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 60kOhm
+M1 out in 0 0 nmos l=200nm w=6.5um
+Vin in 0 DC 0.51V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: No values found where vgs - vth < 0., ac_gain is 17.815 dB, bandwidth is 999999998.7 Hz, phase margin is 70.98 degrees, DC operating point: m1: Id = 2.788e-05 A, Vgs = 0.510 V, Vth = 0.491 V, Vov = Vgs - Vth = 0.019 V, Vds = 0.127 V, Vdsat = 0.078 V, saturation margin Vds - Vdsat = 0.050 V, region = SATURATION (correct for amplification). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': False, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': True, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 10 | 2026-11-26 17:15:37 PKT ----------------------
+Based on the step-by-step analysis of the previous simulation results, here is the performance and parameter relationship analysis for the common-source amplifier:
+
+---
+
+### Step 1: Detect Parameter Differences in Netlists
+Between the 5 iterations, the following parameters were varied:
+* **Load Resistor $R_1$**: Varied between $60\text{ k}\Omega$, $65\text{ k}\Omega$, $75\text{ k}\Omega$, and $80\text{ k}\Omega$.
+* **Transistor $M_1$ Dimensions**: 
+  * Length $L$: Varied between $180\text{ nm}$ and $200\text{ nm}$.
+  * Width $W$: Varied from $5.5\ \mu\text{m}$ to $8.5\ \mu\text{m}$.
+* **DC Input Bias Voltage ($V_{in}$)**: Varied between $0.43\text{ V}$ and $0.51\text{ V}$.
+
+---
+
+### Step 2: Detect Performance Differences
+* **AC Gain**: Varied from $12.659\text{ dB}$ (Iter 4) up to $20.197\text{ dB}$ (Iter 3).
+* **Bandwidth**: Varied from $5.01 \times 10^8\text{ Hz}$ to $1.26 \times 10^9\text{ Hz}$.
+* **Phase Margin**: Varied from $66.66^\circ$ to $77.46^\circ$.
+* **DC Operating Region**: Shifted between Saturation and Cut-Off/Near-subthreshold depending on $V_{in}$, $W/L$, and $R_1$. High bias voltage ($0.49\text{ V}$) pushed $V_{ds}$ down to $0.08\text{ V}$ (entering triode/linear region), which caused a severe drop in gain ($12.66\text{ dB}$).
+
+---
+
+### Step 3: Analysis with Target Values
+* **Target Requirements**: Gain $> 20\text{ dB}$, Bandwidth $> 1,000,000\text{ Hz}$ ($1\text{ MHz}$), Phase Margin $> 60^\circ$.
+* **Bandwidth & Phase Margin**: **PASS** in all iterations. Bandwidth ($> 500\text{ MHz}$) and Phase Margin ($> 66^\circ$) consistently exceed the target specs.
+* **Gain**: 
+  * **PASS**: Iteration 3 ($20.197\text{ dB}$ with $R_1 = 75\text{ k}\Omega, W = 8\ \mu\text{m}, V_{in} = 0.45\text{ V}$) and Iteration 2 ($19.762\text{ dB}$ - very close to target).
+  * **FAIL**: Iterations 1, 4, 5 due to lower load resistance or poor DC operating point (transistor entering triode region under excessive input bias).
+
+---
+
+### Step 4: Conclusion on Parameter and Performance Relationships
+
+Assistant:
+According to previous results, I find that:
+* **Increasing $R_1$ of load** can **increase** gain.
+* **Increasing $R_1$ of load** can **decrease** bandwidth.
+* **Increasing $R_1$ of load** can **decrease** phase margin slightly.
+* **Increasing $W$ of transistor $M_1$** (at fixed DC bias) can **increase** gain (by increasing $g_m$), provided $V_{ds}$ remains high enough to keep $M_1$ in saturation.
+* **Increasing $W$ of transistor $M_1$** can **decrease** bandwidth (due to higher gate/drain capacitances).
+* **Increasing DC bias $V_{in}$ too high** can **decrease** gain dramatically by dropping $V_{ds}$ and pushing the transistor into the triode region.
+* **Decreasing DC bias $V_{in}$ (to maintain high saturation margin)** can **increase** gain and maintain valid operating region.
+Based on the circuit topology, previous simulation results, and the step-by-step optimization methodology, here is the detailed performance and parameter relationship analysis and circuit optimization guide:
+
+---
+
+### Step 1: Detect $V_{gs} - V_{th}$ and Bias Conditions
+* **Transistor Identification**: $M_1$ is an **NMOS** transistor connected with its Gate at node `in` ($V_{in}$) and Source at `0` ($V_s = 0\text{ V}$). Thus, $V_{gs} = V_{in} - 0 = V_{in}$.
+* **Current State**: 
+  * In Iterations 2, 3, and 4, $V_{gs} - V_{th} < 0$ (ranging from $-0.040\text{ V}$ to $-0.0025\text{ V}$), placing $M_1$ in the subthreshold/cut-off region.
+  * In Iterations 1 and 5, $V_{gs} - V_{th} > 0$ ($+0.006\text{ V}$ and $+0.019\text{ V}$ respectively), successfully placing $M_1$ in the **Saturation** region.
+* **Bias Adjustment Strategy**: To ensure $V_{gs} - V_{th} > 0$ across all valid operating points, the DC gate bias voltage $V_{in}$ should be maintained slightly above $V_{th}$ (around $0.46\text{ V} \sim 0.48\text{ V}$), while keeping $V_{ds} = V_{DD} - I_D R_1 > V_{dsat}$ to avoid pushing $M_1$ into the triode region.
+
+---
+
+### Step 2: Detect Performance Gaps Against Targets
+* **Target Specifications**:
+  * **AC Gain**: $> 20.0\text{ dB}$
+  * **Bandwidth**: $> 1\text{ MHz}$ ($10^6\text{ Hz}$)
+  * **Phase Margin**: $> 60^\circ$
+* **Performance Gap Evaluation**:
+  * **Bandwidth**: Currently between $5.01 \times 10^8\text{ Hz}$ and $1.26 \times 10^9\text{ Hz}$ — **PASS** (significantly exceeds requirement).
+  * **Phase Margin**: Currently between $66.66^\circ$ and $77.46^\circ$ — **PASS**.
+  * **AC Gain**: Currently failing in properly biased saturation states (Iter 1: $18.256\text{ dB}$, Iter 5: $17.815\text{ dB}$). Iteration 3 reached $20.197\text{ dB}$ but operated in subthreshold ($V_{gs} < V_{th}$).
+  * **Primary Objective**: Increase the AC Gain to $> 20.0\text{ dB}$ while guaranteeing $V_{gs} - V_{th} > 0$ and $M_1$ remains strictly in saturation.
+
+---
+
+### Step 3: Parameter Difference Analysis ($W, L, W/L, R, C$)
+1. **Load Resistor ($R_1$)**:
+   * **Influence on Gain**: Small-signal voltage gain is $A_v \approx -g_m (R_1 \parallel r_o) \approx -g_m R_1$. Increasing $R_1$ directly boosts AC gain.
+   * **Influence on DC Operating Point**: Increasing $R_1$ reduces $V_{ds} = V_{DD} - I_D R_1$. If $R_1$ is excessively high, $V_{ds}$ drops below $V_{dsat}$, driving $M_1$ into the triode region and degrading gain severely.
+2. **Transistor Width ($W$)**:
+   * **Influence on $g_m$ and Gain**: Increasing $W$ increases aspect ratio $W/L$, which boosts transconductance $g_m = \sqrt{2 \mu_n C_{ox} (W/L) I_D}$ and increases small-signal gain.
+   * **Influence on Bandwidth**: Larger $W$ increases parasitic capacitances ($C_{gs}, C_{gd}$), reducing bandwidth (though bandwidth has massive margin in this design).
+3. **Transistor Length ($L$)**:
+   * **Influence on Output Impedance**: Increasing $L$ increases channel-length modulation parameter $\lambda^{-1}$, increasing $r_o$ and reducing short-channel effects, but reduces $W/L$.
+4. **DC Input Bias Voltage ($V_{in}$)**:
+   * **Influence on $V_{gs} - V_{th}$**: Higher $V_{in}$ increases overdrive voltage $V_{ov} = V_{gs} - V_{th}$, ensuring saturation bias, but increases $I_D$, dropping $V_{ds}$.
+
+---
+
+### Step 4: Performance Comparison Across Iterations
+* **Iteration 1** ($R_1 = 65\text{ k}\Omega, W = 5.5\ \mu\text{m}, L = 180\text{ nm}, V_{in} = 0.44\text{ V}$):
+  * $V_{ov} = 0.006\text{ V} > 0$ (Saturation), Gain = $18.256\text{ dB}$. Gain is slightly below the $20\text{ dB}$ target.
+* **Iteration 3** ($R_1 = 75\text{ k}\Omega, W = 8.0\ \mu\text{m}, L = 200\text{ nm}, V_{in} = 0.45\text{ V}$):
+  * Gain = $20.197\text{ dB}$, but $V_{ov} = -0.028\text{ V} < 0$ (Cut-off/Subthreshold).
+* **Iteration 4** ($R_1 = 75\text{ k}\Omega, W = 8.5\ \mu\text{m}, L = 200\text{ nm}, V_{in} = 0.49\text{ V}$):
+  * Gain dropped to $12.659\text{ dB}$ because $V_{ds}$ collapsed to $0.080\text{ V}$, pushing $M_1$ near triode.
+* **Key Insight**: To achieve $> 20\text{ dB}$ gain while maintaining valid saturation ($V_{ov} > 0$), we need to moderately increase $W$ and $R_1$ relative to Iteration 1, while carefully controlling $V_{in}$ around $0.46\text{ V} - 0.47\text{ V}$.
+
+---
+
+### Step 5: Optimization Suggestions & Sizing Adjustments
+1. **Resistor $R_1$**: Increase $R_1$ slightly from $65\text{ k}\Omega$ to $72\text{ k}\Omega \sim 75\text{ k}\Omega$ to enhance gain.
+2. **Transistor Width $W$**: Increase $W$ of $M_1$ from $5.5\ \mu\text{m}$ to $7.5\ \mu\text{m}$ to raise $g_m$.
+3. **Transistor Length $L$**: Keep $L = 200\text{ nm}$ (or adjust proportionally with $W$) to maintain a strong $W/L$ ratio while controlling output impedance.
+4. **DC Bias $V_{in}$**: Adjust $V_{in}$ to $0.46\text{ V} \sim 0.47\text{ V}$ to guarantee $V_{gs} - V_{th} > 0$ while maintaining $V_{ds} - V_{dsat} > 0.15\text{ V}$.
+
+---
+
+Assistant:
+According to the suggestion, I decide to change W of M1 from 5.5um to 7.5um, change L of M1 from 180nm to 200nm, change R1 from 65kOhm to 72kOhm, and change Vin DC bias from 0.44V to 0.46V.
+'''
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 72kOhm
+M1 out in 0 0 nmos l=200nm w=7.5um
+Vin in 0 DC 0.46V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+'''
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 72kOhm
+M1 out in 0 0 nmos l=200nm w=7.5um
+Vin in 0 DC 0.46V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: vgs - vth value of m1: -0.0199, ac_gain is 20.185 dB, bandwidth is 501187232.7 Hz, phase margin is 71.59 degrees, DC operating point: m1: Id = 1.880e-05 A, Vgs = 0.460 V, Vth = 0.480 V, Vov = Vgs - Vth = -0.020 V, Vds = 0.447 V, Vdsat = 0.063 V, saturation margin Vds - Vdsat = 0.383 V, region = CUT-OFF (vgs < vth). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': True, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': False, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 11 | 2026-11-26 17:16:23 PKT ----------------------
+**Step 1: Detect parameter differences in the netlists**
+ across the 5 iterations:
+- **Transistor M1 (Common-Source NMOS):** Width $W$ varies between $6.5\,\mu\text{m}$ and $8.5\,\mu\text{m}$, while Length $L$ remains fixed at $200\,\text{nm}$.
+- **Load Resistor $R_1$:** Resistance varies from $60\,\text{k}\Omega$ to $80\,\text{k}\Omega$.
+- **Input Bias Voltage $V_{\text{in}}$ (DC):** Varies from $0.43\,\text{V}$ to $0.51\,\text{V}$.
+
+---
+
+**Step 2: Detect performance differences**
+- **AC Gain:** Ranges from $12.659\,\text{dB}$ (Iter 3) to $20.197\,\text{dB}$ (Iter 2).
+- **Bandwidth:** Ranges from $501.19\,\text{MHz}$ (Iter 1, 2, 5) to $1.259\,\text{GHz}$ (Iter 3).
+- **Phase Margin:** Ranges from $66.66^\circ$ (Iter 1) to $77.46^\circ$ (Iter 3).
+- **Operating Region & Saturation Margin:** At lower bias ($0.43\,\text{V} - 0.46\,\text{V}$), $V_{ds}$ is higher ($0.44\,\text{V} - 0.73\,\text{V}$) providing larger saturation headroom and high gain ($>20\,\text{dB}$). At higher bias ($0.49\,\text{V} - 0.51\,\text{V}$), $I_d$ increases, causing a large $I_d \cdot R_1$ drop, pulling $V_{ds}$ down to $0.08\,\text{V} - 0.13\,\text{V}$ near triode region, which drastically reduces gain.
+
+---
+
+**Step 3: Performance target analysis**
+- **Gain Target ($> 20\,\text{dB}$):** Passed in Iteration 2 ($20.197\,\text{dB}$) and Iteration 5 ($20.185\,\text{dB}$). Failed in Iteration 1 ($19.762\,\text{dB}$, very close), Iteration 3 ($12.659\,\text{dB}$), and Iteration 4 ($17.815\,\text{dB}$).
+- **Bandwidth Target ($> 1\,\text{MHz}$ / $10^6\,\text{Hz}$):** Passed in all iterations ($>501\,\text{MHz}$).
+- **Phase Margin Target ($> 60^\circ$):** Passed in all iterations ($>66.66^\circ$).
+
+---
+
+**Step 4: Parameter-Performance Relationship Analysis**
+1. **Gain ($A_v \approx -g_m R_1$):** Increasing load resistance $R_1$ and transistor width $W$ increases voltage gain, provided $V_{\text{ds}}$ stays high enough to keep the transistor in a high output impedance region. However, excessively increasing input DC bias ($V_{\text{in}}$) or $R_1$ increases $I_d R_1$ drop, forcing $V_{\text{ds}}$ too low (triode region) and severely degrading gain.
+2. **Bandwidth ($f_{\text{BW}} \propto 1 / (R_{\text{out}} C_{\text{out}})$):** Decreasing $R_1$ or lowering output impedance reduces the $RC$ time constant at the output node, which increases bandwidth at the expense of lower low-frequency gain (Gain-Bandwidth trade-off).
+3. **Phase Margin:** Single-stage common-source amplifiers natively exhibit high phase margin ($>60^\circ$). Decreasing load resistance or lowering gain slightly increases phase margin.
+4. **Valid Input Range / Saturation Margin:** Lowering input DC bias within an appropriate range increases $V_{\text{ds}}$, widening the transistor's saturation margin and linear operating range.
+
+---
+
+Assistant: 
+According to previous results, I find that:
+- increase W of input transistor M1 (or increase load resistor R1) can increase gain.
+- decrease load resistor R1 (or decrease output node resistance) of the amplifier can increase bandwidth.
+- decrease gain (or decrease load resistor R1) can increase phase margin.
+- decrease DC bias voltage Vin (maintaining adequate saturation headroom Vds) of input transistor M1 can increase the valid input range.
+Based on the provided SPICE netlists and iteration results, here is a detailed step-by-step circuit optimization analysis and guide:
+
+---
+
+### **Step 1: Detect $V_{gs} - V_{th}$ and Correct Transistor Biasing**
+- **Observation:** In the latest iteration (Iteration 5), transistor **$M_1$** (NMOS, $W = 7.5\,\mu\text{m}$, $L = 200\,\text{nm}$) has $V_{gs} - V_{th} = -0.0199\,\text{V} < 0$ ($V_{gs} = 0.460\,\text{V}$, $V_{th} = 0.480\,\text{V}$), placing it in the **cut-off / subthreshold** region.
+- **Biasing Analysis & Measures:**
+  - For NMOS transistor $M_1$, $V_{gs} = V_g - V_s = V_{\text{in}} - 0 = V_{\text{in}}$.
+  - Since $V_{gs} - V_{th} < 0$, we need to increase $V_g$ ($V_{\text{in}}$) to be greater than $V_{th}$ ($\approx 0.48\,\text{V} - 0.49\,\text{V}$), e.g., setting $V_{\text{in}} \approx 0.50\,\text{V} - 0.51\,\text{V}$, to ensure $V_{gs} - V_{th} > 0$ so $M_1$ operates in strong inversion.
+
+---
+
+### **Step 2: Performance Analysis Against Targets**
+- **AC Gain Target ($> 20\,\text{dB}$):** 
+  - Passed in Iteration 2 ($20.197\,\text{dB}$) and Iteration 5 ($20.185\,\text{dB}$), but failed when biased in strong saturation in Iteration 4 ($17.815\,\text{dB}$) and Iteration 3 ($12.659\,\text{dB}$). Focus must be placed on achieving $> 20\,\text{dB}$ gain while maintaining $M_1$ in saturation.
+- **Bandwidth Target ($> 1\,\text{MHz}$ / $10^6\,\text{Hz}$):** 
+  - Passed across all iterations ($> 501\,\text{MHz}$).
+- **Phase Margin Target ($> 60^\circ$):** 
+  - Passed across all iterations ($> 66.66^\circ$).
+
+---
+
+### **Step 3: Size & Parameter Differences**
+- **Transistor $M_1$ Size:** $W$ varies between $6.5\,\mu\text{m}$ and $8.5\,\mu\text{m}$, $L$ remains fixed at $200\,\text{nm}$.
+- **Load Resistor $R_1$:** Varies between $60\,\text{k}\Omega$ and $80\,\text{k}\Omega$.
+- **Bias Voltage $V_{\text{in}}$:** Varies from $0.43\,\text{V}$ to $0.51\,\text{V}$.
+
+---
+
+### **Step 4: Performance Differences Across Iterations**
+- **Iteration 4 ($W=6.5\,\mu\text{m}, R_1=60\,\text{k}\Omega, V_{\text{in}}=0.51\,\text{V}$):** $V_{gs} - V_{th} = +0.019\,\text{V} > 0$ (Saturation), but AC gain dropped to $17.815\,\text{dB}$ due to smaller $R_1$ and $W$.
+- **Iteration 2 ($W=8.0\,\mu\text{m}, R_1=75\,\text{k}\Omega, V_{\text{in}}=0.45\,\text{V}$):** Achieved $20.197\,\text{dB}$ AC gain, but $V_{gs} - V_{th} = -0.028\,\text{V} < 0$ (Cut-off).
+- **Iteration 3 ($W=8.5\,\mu\text{m}, R_1=75\,\text{k}\Omega, V_{\text{in}}=0.49\,\text{V}$):** $V_{ds}$ dropped to $0.080\,\text{V}$ near triode, causing AC gain to collapse to $12.659\,\text{dB}$.
+
+---
+
+### **Step 5: Component Parameter vs. Performance Impact & Adjustment Strategy**
+
+#### **1. Transistor Width ($W$):**
+- **Impact:** Increasing $W$ increases $g_m \approx \sqrt{2 \mu_n C_{ox} (W/L) I_d}$, which enhances voltage gain ($A_v \approx -g_m R_1$). However, larger $W$ increases $I_d$, which increases the DC voltage drop $I_d R_1$ across $R_1$ and reduces $V_{ds}$.
+- **Adjustment:** Increase $W$ of $M_1$ moderately (e.g., from $6.5\,\mu\text{m}$ to around $7.0\,\mu\text{m} - 7.5\,\mu\text{m}$) to gain higher $g_m$ without pulling $V_{ds}$ into triode.
+
+#### **2. Transistor Length ($L$):**
+- **Impact:** Increasing $L$ reduces $W/L$ and $g_m$, but increases transistor output resistance $r_o$. 
+- **Adjustment:** Keep $L$ small (near $200\,\text{nm}$) to maintain a higher $W/L$ ratio for large $g_m$. If $L$ is changed, scale $W$ proportionally to preserve the $W/L$ ratio.
+
+#### **3. Aspect Ratio ($W/L$):**
+- Higher $W/L$ increases $g_m$ for a given bias current, directly boosting low-frequency gain.
+
+#### **4. Load Resistance ($R_1$):**
+- **Impact:** Voltage gain $A_v \approx -g_m R_1$ is directly proportional to $R_1$. Increasing $R_1$ boosts gain, but increases the $I_d R_1$ drop, reducing $V_{ds}$.
+- **Adjustment:** Increase $R_1$ from $60\,\text{k}\Omega$ to around $68\,\text{k}\Omega - 70\,\text{k}\Omega$ to recover gain above $20\,\text{dB}$ while maintaining adequate saturation headroom $V_{ds} > V_{dsat}$.
+
+#### **5. Input DC Bias Voltage ($V_{\text{in}}$):**
+- **Adjustment:** Set $V_{\text{in}}$ to $\approx 0.50\,\text{V}$ to ensure $V_{gs} > V_{th}$ ($V_{gs} - V_{th} > 0$) while avoiding excessive $I_d$ drop across $R_1$.
+
+---
+
+### **Summary & Actionable Suggestion:**
+According to my observation:
+- Gain in Iteration 4 fell short of target ($17.815\,\text{dB}$ vs $> 20\,\text{dB}$) when properly biased in saturation.
+- Increasing $R_1$ from $60\,\text{k}\Omega$ towards $70\,\text{k}\Omega$ and increasing $W$ of $M_1$ from $6.5\,\mu\text{m}$ to $7.2\,\mu\text{m}$ while maintaining $V_{\text{in}} = 0.50\,\text{V}$ will increase $g_m R_1$, pushing the gain above $20\,\text{dB}$ while keeping $V_{gs} - V_{th} > 0$ and $V_{ds} > V_{dsat}$.
+
+I suggest to adjust the parameters as follows:
+- Increase $W$ of $M_1$ from $6.5\,\mu\text{m}$ to $7.2\,\mu\text{m}$ (keeping $L = 200\,\text{nm}$).
+- Increase $R_1$ from $60\,\text{k}\Omega$ to $68\,\text{k}\Omega$.
+- Set $V_{\text{in}}$ DC bias to $0.50\,\text{V}$.
+'''
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 68kOhm
+M1 out in 0 0 nmos l=200nm w=7.2um
+Vin in 0 DC 0.50V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+'''
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 68kOhm
+M1 out in 0 0 nmos l=200nm w=7.2um
+Vin in 0 DC 0.50V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: No values found where vgs - vth < 0., ac_gain is 16.334 dB, bandwidth is 999999998.7 Hz, phase margin is 73.53 degrees, DC operating point: m1: Id = 2.492e-05 A, Vgs = 0.500 V, Vth = 0.492 V, Vov = Vgs - Vth = 0.008 V, Vds = 0.106 V, Vdsat = 0.073 V, saturation margin Vds - Vdsat = 0.032 V, region = SATURATION (correct for amplification). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': False, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': True, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 12 | 2026-11-26 17:17:11 PKT ----------------------
+**Step 1: Detect the parameter difference in the provided netlists**
+Across the 5 simulation runs, the following parameters were varied:
+1. **DC bias voltage of input (`Vin`):** Varied from $0.45\text{V}$ to $0.51\text{V}$.
+2. **Width of transistor `M1` (`W`):** Varied from $6.5\mu\text{m}$ to $8.5\mu\text{m}$ (with $L = 200\text{nm}$ held constant).
+3. **Load Resistor (`R1`):** Varied from $60\text{ k}\Omega$ to $75\text{ k}\Omega$.
+
+---
+
+**Step 2: Detect the performance difference**
+- **AC Gain:** Ranged from $12.659\text{ dB}$ (Run 2) to $20.197\text{ dB}$ (Run 1).
+- **Bandwidth:** Ranged from $501.18\text{ MHz}$ to $1.258\text{ GHz}$.
+- **Phase Margin:** Ranged from $68.51^\circ$ to $77.46^\circ$.
+- **Operating Region/Saturation Margin ($V_{ds} - V_{dsat}$):** Lower $V_{in}$ DC ($0.45\text{V} - 0.46\text{V}$) kept $V_{ds}$ high ($0.447\text{V} - 0.494\text{V}$), whereas higher $V_{in}$ DC ($0.49\text{V} - 0.51\text{V}$) increased $I_d$, dropping $V_{ds}$ down to $0.080\text{V} - 0.127\text{V}$ and pushing the transistor into/near the triode region, which heavily degraded AC gain.
+
+---
+
+**Step 3: Performance analysis against target values**
+- **Gain Target (> 20 dB):** Passed in Runs 1 ($20.197\text{ dB}$) and 4 ($20.185\text{ dB}$) where $V_{in}$ was $0.45\text{V} - 0.46\text{V}$. Failed in Runs 2, 3, and 5 due to excessively high $V_{in}$ DC causing low output voltage $V_{ds}$.
+- **Bandwidth Target (> 1,000,000 Hz):** Passed comfortably in all runs ($> 500\text{ MHz}$).
+- **Phase Margin Target (> 60°):** Passed in all runs ($68.51^\circ - 77.46^\circ$).
+
+---
+
+**Step 4: Relationships between parameters and performance**
+
+According to previous results, I find that:
+- **Decreasing $V_{in}$ DC** (or maintaining lower $W$ of the input transistor M1 to prevent excessive DC current $I_d$) can **increase** gain by keeping $V_{ds}$ high and maintaining a higher output impedance.
+- **Increasing $V_{in}$ DC** or **increasing $W$** of the input transistor M1 can **increase** bandwidth (at the expense of reduced gain due to lower output resistance $r_o$ in triode/near-triode operation).
+- **Increasing $V_{in}$ DC** or **increasing $W$** of the input transistor M1 can **increase** phase margin slightly.
+- **Decreasing $V_{in}$ DC** (keeping $V_{gs}$ closer to threshold voltage $V_{th}$) can **increase** the valid input operating range and maintain sufficient saturation margin ($V_{ds} > V_{dsat}$).
+Based on the analysis of the circuit topology (Common-Source Amplifier with Resistive Load) and the 5 simulation runs provided, here is the detailed circuit optimization guide.
+
+---
+
+### **Step 1: Detect $V_{gs} - V_{th}$ and Bias Condition**
+- **Transistor Evaluation:**
+  - **M1 (NMOS):** 
+    - In Runs 1, 2, and 4, $V_{ov} = V_{gs} - V_{th} < 0$ (e.g., Run 1: $-0.028\text{V}$, Run 4: $-0.020\text{V}$), placing M1 in the subthreshold/cut-off region because the DC input bias $V_{in}$ ($0.45\text{V} - 0.46\text{V}$) is lower than $V_{th} \approx 0.48\text{V}$.
+    - In Runs 3 and 5, $V_{gs} - V_{th} > 0$ (Run 5: $V_{ov} = +0.008\text{V}$ with $V_{in} = 0.50\text{V}$), placing M1 correctly in active saturation.
+  - **Biasing Strategy:** For an NMOS transistor ($V_{gs} = V_g - V_s$), since $V_s = 0\text{V}$ (ground), $V_{gs} = V_{in}$. To ensure $V_{gs} - V_{th} > 0$, $V_{in}$ DC must be maintained above $\approx 0.48\text{V}$.
+
+---
+
+### **Step 2: Performance Evaluation Against Targets**
+- **AC Gain (Target > 20 dB):** 
+  - Current value (Run 5): **16.334 dB** — **FAILED**.
+  - Target not met when properly biased in saturation due to $V_{ds}$ dropping close to $V_{dsat}$, degrading the transistor's output resistance $r_o$.
+- **Bandwidth (Target > 1,000,000 Hz / 1 MHz):** 
+  - Current value (Run 5): **999.99 MHz** — **PASSED** comfortably.
+- **Phase Margin (Target > 60°):** 
+  - Current value (Run 5): **73.53°** — **PASSED** comfortably.
+
+**Primary Optimization Focus:** Increase **AC Gain** beyond 20 dB while maintaining $V_{gs} - V_{th} > 0$ and sufficient saturation margin ($V_{ds} - V_{dsat} > 0$).
+
+---
+
+### **Step 3: Differences Between Component Sizes Across Runs**
+1. **Input Transistor $M_1$ Size:** 
+   - $W$ was varied between $6.5\mu\text{m}$ and $8.5\mu\text{m}$ while keeping $L = 200\text{nm}$ constant.
+2. **Load Resistance $R_1$:** 
+   - $R_1$ was varied between $60\text{ k}\Omega$ and $75\text{ k}\Omega$.
+3. **DC Bias Voltage $V_{in}$:** 
+   - $V_{in}$ was varied from $0.45\text{V}$ to $0.51\text{V}$.
+
+---
+
+### **Step 4: Differences Between Simulation Performances**
+- **Gain vs. DC Bias $V_{in}$ & Size:** 
+  - Decreasing $V_{in}$ to $0.45\text{V} - 0.46\text{V}$ achieved $>20.1\text{ dB}$ gain, but forced $M_1$ into subthreshold.
+  - Increasing $V_{in}$ to $0.50\text{V} - 0.51\text{V}$ pulled $V_{ds}$ down to $0.106\text{V} - 0.127\text{V}$ (near triode region), lowering $r_o$ and reducing the AC gain to $16.33\text{ dB} - 17.81\text{ dB}$.
+- **Gain vs. Load Resistance $R_1$:** 
+  - The small-signal voltage gain is $A_v \approx -g_m (R_1 \parallel r_o)$. Higher $R_1$ increases gain, provided it doesn't pull $V_{ds}$ into triode.
+- **Transistor Length $L$ Influence:** 
+  - $L$ was held at $200\text{nm}$ in all runs. Short channel length results in significant channel-length modulation (lower $r_o$), limiting intrinsic gain $g_m r_o$.
+
+---
+
+### **Step 5: Optimization & Adjustment Suggestions**
+
+1. **Width ($W$) and Length ($L$):**
+   - Increasing $L$ (e.g., from $200\text{nm}$ to $250\text{nm}$) increases output resistance $r_o$, directly improving intrinsic gain.
+   - To preserve the $W/L$ ratio and transconductance $g_m$, $W$ should be scaled up proportionally (e.g., from $7.2\mu\text{m}$ to $9.0\mu\text{m}$).
+2. **Resistor ($R_1$):**
+   - Increasing $R_1$ slightly increases the load impedance, boosting gain $A_v \approx g_m R_1$.
+3. **DC Bias ($V_{in}$):**
+   - Keep $V_{in}$ around $0.485\text{V} - 0.490\text{V}$ to maintain $V_{gs} > V_{th}$ while leaving sufficient DC voltage headroom at $V_{ds}$.
+
+According to the suggestion, I decide to change W of M1 from 7.2u to 9u and L of M1 from 200n to 250n.
+```spice
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 68kOhm
+M1 out in 0 0 nmos l=250nm w=9um
+Vin in 0 DC 0.50V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+```
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 68kOhm
+M1 out in 0 0 nmos l=250nm w=9um
+Vin in 0 DC 0.50V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: vgs - vth value of m1: -0.0297, ac_gain is 21.632 dB, bandwidth is 316227764.7 Hz, phase margin is 66.58 degrees, DC operating point: m1: Id = 1.427e-05 A, Vgs = 0.500 V, Vth = 0.530 V, Vov = Vgs - Vth = -0.030 V, Vds = 0.829 V, Vdsat = 0.060 V, saturation margin Vds - Vdsat = 0.770 V, region = CUT-OFF (vgs < vth). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': True, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': False, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 13 | 2026-11-26 17:17:56 PKT ----------------------
+Based on the previous simulation results, here is the step-by-step analysis of the circuit parameters and performance:
+
+---
+
+### **Step 1: Detect Parameter Differences in Provided Netlists**
+ across the 5 simulation runs, the following parameters were varied:
+1. **Load Resistor ($R_1$):** Changed between $60\text{ k}\Omega$, $68\text{ k}\Omega$, $72\text{ k}\Omega$, and $75\text{ k}\Omega$.
+2. **NMOS Transistor ($M_1$) Dimensions:** 
+   - Channel Length ($L$): Varied between $200\text{ nm}$ (runs 1–4) and $250\text{ nm}$ (run 5).
+   - Channel Width ($W$): Varied between $6.5\mu\text{m}$, $7.2\mu\text{m}$, $7.5\mu\text{m}$, $8.5\mu\text{m}$, and $9.0\mu\text{m}$.
+3. **DC Bias Voltage ($V_{in}$):** Varied between $0.46\text{ V}$, $0.49\text{ V}$, $0.50\text{ V}$, and $0.51\text{ V}$.
+
+---
+
+### **Step 2: Detect Performance Differences**
+- **AC Gain:**
+  - Run 1 ($V_{in}=0.49\text{V}, R_1=75\text{k}, W=8.5\mu\text{m}$): $12.66\text{ dB}$
+  - Run 2 ($V_{in}=0.51\text{V}, R_1=60\text{k}, W=6.5\mu\text{m}$): $17.82\text{ dB}$
+  - Run 3 ($V_{in}=0.46\text{V}, R_1=72\text{k}, W=7.5\mu\text{m}$): $20.19\text{ dB}$
+  - Run 4 ($V_{in}=0.50\text{V}, R_1=68\text{k}, W=7.2\mu\text{m}$): $16.33\text{ dB}$
+  - Run 5 ($V_{in}=0.50\text{V}, R_1=68\text{k}, L=250\text{nm}, W=9.0\mu\text{m}$): $21.63\text{ dB}$
+- **Bandwidth:**
+  - Range from $316.2\text{ MHz}$ (Run 5) up to $1.26\text{ GHz}$ (Run 1).
+- **Phase Margin:**
+  - Range from $66.58^\circ$ (Run 5) up to $77.46^\circ$ (Run 1).
+
+---
+
+### **Step 3: Analysis with Target Values**
+- **Targets:** Gain $> 20\text{ dB}$, Bandwidth $> 1\text{ MHz}$ ($10^6\text{ Hz}$), Phase Margin $> 60^\circ$.
+- **Results Evaluation:**
+  - **Run 3 & Run 5:** **PASSED ALL TARGETS** (Gain $> 20\text{ dB}$, BW $> 300\text{ MHz}$, PM $> 66^\circ$).
+  - **Runs 1, 2, 4:** Failed gain constraint ($< 20\text{ dB}$), but passed bandwidth and phase margin.
+
+---
+
+### **Step 4: Parameter vs. Performance Relationship Analysis**
+1. **Transistor Bias ($V_{in}$ / $V_{ov}$):** 
+   - Decreasing $V_{in}$ towards/below $V_{th}$ (subthreshold region) increases the efficiency $g_m/I_d$, which significantly increases the small-signal gain $A_v \approx g_m (R_1 \parallel r_o)$, though it reduces DC drain current.
+2. **Transistor Dimensions ($W, L$):** 
+   - Increasing length $L$ (with proportional increase in $W$) increases transistor output resistance $r_o$ and gain, but increases parasitic capacitance, which decreases bandwidth.
+3. **Load Resistance ($R_1$):** 
+   - Increasing load resistor $R_1$ increases AC voltage gain, but decreases bandwidth due to the dominant pole at the output node ($f_p = \frac{1}{2\pi R_1 C_{out}}$).
+4. **Valid Input Range / Operating Region:**
+   - Operating near subthreshold provides higher gain per unit current, but narrow saturation margin requires precise biasing.
+
+---
+
+### **Conclusion**
+
+According to previous results, I find that:
+- **Decreasing DC bias voltage $V_{in}$** or **increasing channel length $L$ and load resistance $R_1$** can **increase** gain.
+- **Increasing transistor dimensions ($W, L$)** or **increasing load resistance $R_1$** can **decrease** bandwidth.
+- **Increasing transistor size ($W, L$)** slightly **decreases** phase margin.
+- **Biasing near or below $V_{th}$** narrows the linear input swing but **increases** overall gain efficiency.
+Here is the detailed step-by-step circuit optimization guide based on the simulation results and circuit parameters:
+
+---
+
+### **Step 1: Detect $V_{gs} - V_{th}$ and Biasing Status**
+- **Transistor Identification:** Transistor $M_1$ is an **NMOS** transistor ($V_{gs} = V_{in} - 0 = V_{in}$).
+- **Observation:**
+  - In **Run 1** ($V_{in} = 0.49\text{V}$), $V_{gs} - V_{th} = -0.003\text{V}$ (Cut-off).
+  - In **Run 3** ($V_{in} = 0.46\text{V}$), $V_{gs} - V_{th} = -0.020\text{V}$ (Cut-off).
+  - In **Run 5** ($V_{in} = 0.50\text{V}, L = 250\text{nm}$), $V_{gs} - V_{th} = -0.030\text{V}$ (Cut-off).
+  - In **Run 2** ($V_{in} = 0.51\text{V}$) and **Run 4** ($V_{in} = 0.50\text{V}, L = 200\text{nm}$), $V_{gs} - V_{th} > 0$ ($M_1$ is properly in Saturation).
+- **Action Required:** To keep the NMOS transistor $M_1$ properly biased in the saturation region ($V_{gs} - V_{th} > 0$), $V_g$ ($V_{in}$) must be kept at or slightly above $0.51\text{ V}$.
+
+---
+
+### **Step 2: Detect Performance Improvement Targets**
+- **Target Constraints:** 
+  - AC Gain $> 20\text{ dB}$
+  - Bandwidth $> 1\text{ MHz}$ ($10^6\text{ Hz}$)
+  - Phase Margin $> 60^\circ$
+- **Current Performance vs Target:**
+  - In correctly biased runs (Run 2 & Run 4):
+    - **Bandwidth:** $\sim 1.0\text{ GHz}$ (Passes target $> 1\text{ MHz}$ by a large margin).
+    - **Phase Margin:** $70.98^\circ - 73.53^\circ$ (Passes target $> 60^\circ$).
+    - **AC Gain:** $16.33\text{ dB} - 17.82\text{ dB}$ (**Fails target $< 20\text{ dB}$**).
+- **Primary Goal:** Increase **AC Gain** to $> 20\text{ dB}$ while preserving DC saturation bias ($V_{gs} > V_{th}$) and staying well within bandwidth/phase margin tolerances.
+
+---
+
+### **Step 3 & Step 4: Parameter vs. Performance Differences Analysis**
+
+1. **Load Resistance ($R_1$):**
+   - Small-signal voltage gain is $A_v \approx -g_m (R_1 \parallel r_o)$.
+   - Increasing $R_1$ directly increases AC voltage gain. In Run 4 ($R_1 = 68\text{ k}\Omega$), gain was $16.33\text{ dB}$. Increasing $R_1$ towards $75\text{ k}\Omega - 80\text{ k}\Omega$ will increase gain towards target while keeping bandwidth well above $1\text{ MHz}$.
+
+2. **Channel Length ($L$) and Width ($W$):**
+   - Increasing $L$ increases output resistance $r_o = \frac{1}{\lambda I_D}$, which boosts overall gain.
+   - Run 5 showed that increasing $L$ from $200\text{ nm}$ to $250\text{ nm}$ increased $r_o$ and gain up to $21.63\text{ dB}$, but required a higher $V_{in}$ due to threshold voltage shift.
+   - When increasing $L$, $W$ must be increased proportionally to maintain the ratio ($W/L$) and transconductance $g_m$.
+
+3. **Gate Bias Voltage ($V_{in}$):**
+   - $V_{in}$ controls $V_{gs}$ and overdrive voltage $V_{ov}$.
+   - Increasing $V_{in}$ slightly above $V_{th}$ (e.g. $0.51\text{ V} - 0.52\text{ V}$) ensures $M_1$ stays in saturation with sufficient transconductance $g_m$.
+
+---
+
+### **Step 5: Parameter Adjustment Suggestions**
+
+- **$V_{in}$ Adjustment:** Set $V_{in} \approx 0.51\text{ V} - 0.515\text{ V}$ to ensure $V_{gs} - V_{th} > 0$ and keep $M_1$ safely in saturation.
+- **$R_1$ Adjustment:** Increase $R_1$ from $68\text{ k}\Omega$ to $75\text{ k}\Omega - 80\text{ k}\Omega$ to boost voltage gain beyond $20\text{ dB}$.
+- **$W$ and $L$ Adjustment:** Keep $L = 200\text{ nm}$ or slightly increase to $220\text{ nm}$, and scale $W$ accordingly (e.g., $W \approx 7.8\mu\text{m} - 8.5\mu\text{m}$) to optimize $g_m$ and $r_o$.
+
+---
+
+According to the suggestion, I decide to change DC bias voltage Vin to 0.51V, increase R1 from 68kOhm to 75kOhm, and adjust W of M1 to 8.0um with L = 200nm.
+```spice
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 75kOhm
+M1 out in 0 0 nmos l=200nm w=8um
+Vin in 0 DC 0.51V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+```
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 75kOhm
+M1 out in 0 0 nmos l=200nm w=8um
+Vin in 0 DC 0.51V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: No values found where vgs - vth < 0., ac_gain is 0.677 dB, bandwidth is 5011872338.7 Hz, phase margin is 146.81 degrees, DC operating point: m1: Id = 2.339e-05 A, Vgs = 0.510 V, Vth = 0.494 V, Vov = Vgs - Vth = 0.016 V, Vds = 0.046 V, Vdsat = 0.076 V, saturation margin Vds - Vdsat = -0.031 V, region = TRIODE / linear region (vds < vdsat): gain collapses; lower the current or the load resistance, or the bias. 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': False, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': True, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 14 | 2026-11-26 17:18:37 PKT ----------------------
+Step 1: Parameter differences in provided netlists
+- **Netlist 1**: R1 = 60 kΩ, M1 (L = 200 nm, W = 6.5 μm), Vin DC = 0.51 V.
+- **Netlist 2**: R1 = 72 kΩ, M1 (L = 200 nm, W = 7.5 μm), Vin DC = 0.46 V. (R1, W increased; Vin DC decreased).
+- **Netlist 3**: R1 = 68 kΩ, M1 (L = 200 nm, W = 7.2 μm), Vin DC = 0.50 V.
+- **Netlist 4**: R1 = 68 kΩ, M1 (L = 250 nm, W = 9.0 μm), Vin DC = 0.50 V. (L and W increased).
+- **Netlist 5**: R1 = 75 kΩ, M1 (L = 200 nm, W = 8.0 μm), Vin DC = 0.51 V. (R1 and W increased).
+
+Step 2: Performance differences
+- **Netlist 1**: AC Gain = 17.815 dB, Bandwidth = 999.99 MHz, Phase Margin = 70.98° (Saturation).
+- **Netlist 2**: AC Gain = 20.185 dB, Bandwidth = 501.19 MHz, Phase Margin = 71.59° (Subthreshold/Cut-off).
+- **Netlist 3**: AC Gain = 16.334 dB, Bandwidth = 999.99 MHz, Phase Margin = 73.53° (Saturation).
+- **Netlist 4**: AC Gain = 21.632 dB, Bandwidth = 316.23 MHz, Phase Margin = 66.58° (Subthreshold/Cut-off).
+- **Netlist 5**: AC Gain = 0.677 dB, Bandwidth = 5011.87 MHz, Phase Margin = 146.81° (Triode region).
+
+Step 3: Performance analysis against target values (Gain > 20 dB, Bandwidth > 1 MHz, Phase Margin > 60°)
+- **Netlists 2 and 4**: Passed all targets (Gain > 20 dB, Bandwidth > 1 MHz, PM > 60°).
+- **Netlists 1 and 3**: Passed Bandwidth and Phase Margin, but failed Gain target (< 20 dB).
+- **Netlist 5**: Failed Gain dramatically (0.677 dB) because M1 entered the triode region due to high DC bias voltage combined with large W and R1.
+
+Step 4: Parameter-Performance relationships
+- **Gain**: Decreasing DC bias voltage of Vin or increasing L of transistor M1 increases gain by maintaining saturation/subthreshold operation with high output resistance and gm/Id. Increasing R1 also increases gain provided the transistor stays in saturation. Excessively high Vin or W drives M1 into triode, causing gain collapse.
+- **Bandwidth**: Increasing load resistor R1 or channel length L slightly decreases bandwidth due to increased output RC time constant.
+- **Phase Margin**: Increasing load resistor R1 or transistor length L slightly decreases phase margin, whereas entering triode (Netlist 5) abnormally increases phase margin due to drastic reduction in gain bandwidth product.
+
+---
+
+Assistant: 
+According to previous results, I find that:
+- decreasing DC bias voltage of Vin or increasing L of NMOS M1 can increase gain.
+- decreasing load resistance R1 or decreasing channel length L of NMOS M1 can increase bandwidth.
+- decreasing channel length L or decreasing load resistance R1 of NMOS M1 can increase phase margin.
+- maintaining lower DC bias voltage of Vin within [0.46V, 0.50V] can increase the valid input range by preventing the transistor from entering the triode region.
+Here is the detailed circuit optimization guide based on the provided netlists and simulation results:
+
+---
+
+### **Step 1: Detection of $V_{gs} - V_{th}$ and Bias Analysis**
+* **Transistors below threshold ($V_{gs} - V_{th} < 0$):**
+  * **Netlist 2:** Transistor $M_1$ (NMOS, $L = 200\text{ nm}$, $W = 7.5\ \mu\text{m}$) with $V_{in} = 0.46\text{ V}$ has $V_{gs} - V_{th} = -0.020\text{ V}$ (operating in subthreshold/cut-off).
+  * **Netlist 4:** Transistor $M_1$ (NMOS, $L = 250\text{ nm}$, $W = 9.0\ \mu\text{m}$) with $V_{in} = 0.50\text{ V}$ has $V_{gs} - V_{th} = -0.030\text{ V}$ (operating in subthreshold/cut-off due to higher $V_{th}$).
+* **Action Required:** For NMOS $M_1$, $V_{gs} = V_{in} - 0 = V_{in}$. To ensure $V_{gs} - V_{th} > 0$ and maintain strong inversion saturation:
+  * Increase $V_{in}\text{ DC}$ slightly above $0.48\text{ V}$ (e.g., $0.48\text{ V} - 0.49\text{ V}$) so $V_{gs} > V_{th}$.
+  * Ensure $V_{ds} > V_{dsat}$ by avoiding excessively high $V_{in}$ (such as $0.51\text{ V}$ in Netlist 5), which drops $V_{ds}$ below $V_{dsat}$ ($0.046\text{ V} < 0.076\text{ V}$) and drives $M_1$ into the triode region, collapsing gain.
+
+---
+
+### **Step 2: Performance Evaluation Against Targets**
+* **Targets:**
+  * **Gain:** $> 20\text{ dB}$ (within 5% tolerance)
+  * **Bandwidth:** $> 1\text{ MHz}$ ($1\times 10^6\text{ Hz}$)
+  * **Phase Margin:** $> 60^\circ$
+
+* **Current Status:**
+  * **Bandwidth & Phase Margin:** All netlists comfortably pass the bandwidth target ($> 300\text{ MHz} \gg 1\text{ MHz}$) and phase margin target ($> 66^\circ > 60^\circ$).
+  * **Gain:** Netlists 1 ($17.815\text{ dB}$), 3 ($16.334\text{ dB}$), and 5 ($0.677\text{ dB}$) fail the gain target ($< 20\text{ dB}$).
+* **Primary Optimization Focus:** Increase **AC Gain** above $20\text{ dB}$ while maintaining strong-inversion saturation.
+
+---
+
+### **Step 3: Component Parameter Differences**
+* **Transistor Length ($L$):** Varied between $200\text{ nm}$ and $250\text{ nm}$.
+* **Transistor Width ($W$):** Varied between $6.5\ \mu\text{m}$ and $9.0\ \mu\text{m}$.
+* **Resistor ($R_1$):** Varied between $60\text{ k}\Omega$ and $75\text{ k}\Omega$.
+* **DC Bias ($V_{in}$):** Varied between $0.46\text{ V}$ and $0.51\text{ V}$.
+
+---
+
+### **Step 4: Performance Differences Analysis**
+1. **Gain vs. Channel Length ($L$):** Increasing $L$ from $200\text{ nm}$ (Netlist 3) to $250\text{ nm}$ (Netlist 4) increased the intrinsic gain and output resistance $r_o$, boosting AC gain from $16.33\text{ dB}$ to $21.63\text{ dB}$.
+2. **Gain vs. Bias & Region:** 
+   * When $V_{in} = 0.51\text{ V}$ with $R_1 = 75\text{ k}\Omega$ (Netlist 5), $M_1$ enters the triode region ($V_{ds} = 0.046\text{ V} < V_{dsat} = 0.076\text{ V}$), causing gain collapse to $0.677\text{ dB}$.
+   * Lowering $V_{in}$ to $0.50\text{ V}$ or below keeps $M_1$ out of triode.
+3. **Bandwidth:** Slightly decreases with larger $R_1$ or larger $L/W$ due to higher node capacitance and output resistance, but remains well above the $1\text{ MHz}$ specification.
+
+---
+
+### **Step 5: Parameter-by-Parameter Optimization Strategy**
+
+#### **1. Transistor Length ($L$)**
+* **Influence:** Increasing $L$ improves the channel length modulation factor ($\lambda \propto 1/L$), increasing the transistor output resistance $r_o = 1/(\lambda I_D)$ and thus the voltage gain $A_v \approx -g_m (r_o \parallel R_1)$.
+* **Recommendation:** Increase $L$ from $200\text{ nm}$ to **$250\text{ nm} - 300\text{ nm}$** in small steps to increase AC gain.
+
+#### **2. Transistor Width ($W$) and $W/L$ Ratio**
+* **Influence:** Increasing $W$ increases transconductance $g_m \propto \sqrt{(W/L) I_D}$, which enhances gain. However, too large $W$ draws higher DC current, pulling $V_{out} = V_{DD} - I_D R_1$ down into the triode region.
+* **Recommendation:** Scale $W$ proportionally with $L$ to maintain a balanced $W/L$ ratio ($\approx 30 - 35$). For $L = 250\text{ nm}$, set $W$ around **$8.0\ \mu\text{m} - 8.5\ \mu\text{m}$**.
+
+#### **3. Load Resistor ($R_1$)**
+* **Influence:** Gain is directly proportional to $R_1$ ($A_v \approx g_m R_1$), but excessive $R_1$ reduces $V_{ds}$ and pushes $M_1$ into triode.
+* **Recommendation:** Keep $R_1$ around **$65\text{ k}\Omega - 70\text{ k}\Omega$** to maintain high gain while preserving DC voltage headroom.
+
+#### **4. DC Bias Voltage ($V_{in}$)**
+* **Influence:** Controls the overdrive voltage $V_{ov} = V_{gs} - V_{th}$.
+* **Recommendation:** Set $V_{in}\text{ DC}$ to **$0.485\text{ V} - 0.490\text{ V}$** to guarantee $V_{gs} > V_{th}$ (saturation, strong inversion) while keeping $V_{ds} > V_{dsat}$.
+
+---
+
+### **Suggested Next Action:**
+According to the analysis, I suggest increasing $L$ of $M_1$ from $200\text{ nm}$ to $250\text{ nm}$, scaling $W$ of $M_1$ to $8.0\ \mu\text{m}$, setting $R_1 = 68\text{ k}\Omega$, and adjusting $V_{in}\text{ DC}$ to $0.485\text{ V}$ to achieve AC Gain $> 20\text{ dB}$ in saturation while preserving bandwidth and phase margin.
+```spice
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 68kOhm
+M1 out in 0 0 nmos l=250nm w=8um
+Vin in 0 DC 0.485V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+```
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 68kOhm
+M1 out in 0 0 nmos l=250nm w=8um
+Vin in 0 DC 0.485V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: vgs - vth value of m1: -0.0417, ac_gain is 20.345 dB, bandwidth is 316227764.7 Hz, phase margin is 70.68 degrees, DC operating point: m1: Id = 1.082e-05 A, Vgs = 0.485 V, Vth = 0.527 V, Vov = Vgs - Vth = -0.042 V, Vds = 1.064 V, Vdsat = 0.057 V, saturation margin Vds - Vdsat = 1.008 V, region = CUT-OFF (vgs < vth). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': True, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': False, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 15 | 2026-11-26 17:19:21 PKT ----------------------
+### Step 1: Detect Parameter Differences in Provided Netlists
+Comparing the 5 historical simulation runs:
+1. **Transistor $M_1$ dimensions ($W / L$):**
+   - Run 1: $W = 7.5\,\mu\text{m}$, $L = 200\,\text{nm}$
+   - Run 2: $W = 7.2\,\mu\text{m}$, $L = 200\,\text{nm}$
+   - Run 3: $W = 9.0\,\mu\text{m}$, $L = 250\,\text{nm}$
+   - Run 4: $W = 8.0\,\mu\text{m}$, $L = 200\,\text{nm}$
+   - Run 5: $W = 8.0\,\mu\text{m}$, $L = 250\,\text{nm}$
+2. **Load Resistance ($R_1$):**
+   - Run 1: $72\,\text{k}\Omega$
+   - Run 2: $68\,\text{k}\Omega$
+   - Run 3: $68\,\text{k}\Omega$
+   - Run 4: $75\,\text{k}\Omega$
+   - Run 5: $68\,\text{k}\Omega$
+3. **DC Bias Voltage ($V_{\text{in}}$):**
+   - Run 1: $0.460\,\text{V}$
+   - Run 2: $0.500\,\text{V}$
+   - Run 3: $0.500\,\text{V}$
+   - Run 4: $0.510\,\text{V}$
+   - Run 5: $0.485\,\text{V}$
+
+---
+
+### Step 2: Detect Performance Differences
+- **AC Gain:** Ranges from $0.677\,\text{dB}$ (Run 4, Triode region) to $21.632\,\text{dB}$ (Run 3, Subthreshold/Cut-off region). Higher DC bias lowers $V_{ds}$ through $R_1$, driving $M_1$ towards linear/triode and drastically reducing gain.
+- **Bandwidth:** Ranges from $316.23\,\text{MHz}$ (Runs 3 & 5) to $5.01\,\text{GHz}$ (Run 4). Lower gain states / triode operation exhibit much higher bandwidth due to reduced output resistance. Increasing $L$ lowers bandwidth.
+- **Phase Margin:** Ranges from $66.58^\circ$ (Run 3) to $146.81^\circ$ (Run 4).
+- **Operating Region:** Higher $V_{\text{in}}$ ($\ge 0.50\,\text{V}$) combined with large $R_1$ causes high DC drain current, pushing $V_{ds}$ down into Triode or weak saturation. Lower $V_{\text{in}}$ ($0.46\,\text{V} - 0.485\,\text{V}$) keeps $M_1$ in weak inversion / subthreshold where output impedance $r_o$ is high, giving higher AC gain.
+
+---
+
+### Step 3: Performance Analysis against Target Values
+- **Target Specifications:** Gain $> 20\,\text{dB}$, Bandwidth $> 1\,000\,000\,\text{Hz}$ ($1\,\text{MHz}$), Phase Margin $> 60^\circ$.
+- **Evaluation:**
+  - **Run 1:** Gain $= 20.185\,\text{dB}$ (Pass), BW $= 501.19\,\text{MHz}$ (Pass), PM $= 71.59^\circ$ (Pass) $\rightarrow$ **PASSED ALL**
+  - **Run 2:** Gain $= 16.334\,\text{dB}$ (Fail), BW $= 1.00\,\text{GHz}$ (Pass), PM $= 73.53^\circ$ (Pass) $\rightarrow$ **FAILED (Low Gain)**
+  - **Run 3:** Gain $= 21.632\,\text{dB}$ (Pass), BW $= 316.23\,\text{MHz}$ (Pass), PM $= 66.58^\circ$ (Pass) $\rightarrow$ **PASSED ALL**
+  - **Run 4:** Gain $= 0.677\,\text{dB}$ (Fail - Triode), BW $= 5.01\,\text{GHz}$ (Pass), PM $= 146.81^\circ$ (Pass) $\rightarrow$ **FAILED (Triode Region)**
+  - **Run 5:** Gain $= 20.345\,\text{dB}$ (Pass), BW $= 316.23\,\text{MHz}$ (Pass), PM $= 70.68^\circ$ (Pass) $\rightarrow$ **PASSED ALL**
+
+---
+
+### Step 4: Parameter & Performance Relationships
+
+#### **Transistor $M_1$ (Amplifying NMOS):**
+- **Length ($L$):** Increasing $L$ increases output resistance $r_o$ (due to reduced channel-length modulation), which **increases Gain** but **decreases Bandwidth** and slightly **decreases Phase Margin**.
+- **Width ($W$):** Increasing $W$ increases transconductance $g_m$, which **increases Gain**, but increases parasitic capacitances, slightly **decreasing Bandwidth**.
+
+#### **Input DC Bias Voltage ($V_{\text{in}}$):**
+- **Decreasing $V_{\text{in}}$ (within subthreshold / weak inversion):** Reduces DC drain current $I_d$, which prevents $V_{ds}$ from dropping too low ($V_{dd} - I_d R_1$), avoiding the triode region. This **increases Gain** and **decreases Bandwidth**.
+- **Increasing $V_{\text{in}}$:** Pushes transistor towards triode region, which drastically **decreases Gain** and **increases Bandwidth** (due to degraded output impedance).
+
+#### **Load Resistor ($R_1$):**
+- **Increasing $R_1$:** Increases small-signal gain $g_m (R_1 \parallel r_o)$, thereby **increasing Gain**, but **decreases Bandwidth** due to the dominant pole formed at the output node. Excessive $R_1$ pushes $M_1$ into triode.
+
+---
+
+### Conclusion
+
+According to previous results, I find that:
+- Increasing **Length ($L$) of NMOS ($M_1$)** can **increase** gain.
+- Decreasing **Length ($L$) of NMOS ($M_1$)** can **increase** bandwidth.
+- Decreasing **DC bias voltage ($V_{\text{in}}$)** can **increase** gain by keeping $M_1$ out of the triode region.
+- Increasing **DC bias voltage ($V_{\text{in}}$)** can **decrease** gain and **increase** bandwidth.
+- Increasing **Width ($W$) of NMOS ($M_1$)** can **increase** gain.
+- Increasing **Load Resistor ($R_1$)** can **increase** gain and **decrease** bandwidth.
+- Decreasing **Length ($L$) of NMOS ($M_1$)** or increasing **DC bias ($V_{\text{in}}$)** can **increase** phase margin.
+Based on the analysis of the circuit and performance data from previous runs, here is a detailed step-by-step optimization guide for the **Common-Source (CS) Amplifier with Resistive Load**.
+
+---
+
+### Step 1: Detect $V_{gs} - V_{th}$ and Bias Conditions
+* **Transistor Detection:** In the current run (Run 5), transistor $M_1$ is an **NMOS** transistor with $W = 8.0\,\mu\text{m}$ and $L = 250\,\text{nm}$.
+* **Gate Bias & Source Voltage:** The source is connected to ground ($0\,\text{V}$), and the gate is biased at $V_{\text{in}} = 0.485\,\text{V}$.
+* **Threshold Voltage & Overdrive:** $V_{th} = 0.527\,\text{V}$, resulting in $V_{ov} = V_{gs} - V_{th} = 0.485\,\text{V} - 0.527\,\text{V} = -0.0417\,\text{V} < 0$.
+* **Analysis & Required Correction:** Since $V_{gs} - V_{th} < 0$, $M_1$ operates in the **CUT-OFF / subthreshold region**. For proper strong inversion saturation, we need $V_{gs} - V_{th} \ge 0$. Since $M_1$ is an NMOS ($V_{gs} = V_g - V_s$), we must **increase $V_g$** (the DC bias voltage $V_{\text{in}}$) to bring $V_{gs}$ above $V_{th}$ while simultaneously managing the drain voltage $V_{ds}$ so $M_1$ does not enter the triode region.
+
+---
+
+### Step 2: Performance Evaluation Against Targets
+* **Target Specifications:** 
+  - AC Gain $> 20\,\text{dB}$
+  - Bandwidth $> 1\,\text{MHz}$ ($10^6\,\text{Hz}$)
+  - Phase Margin $> 60^\circ$
+* **Current Performance (Run 5):**
+  - AC Gain $= 20.345\,\text{dB}$ (Passes numerical target, but operates in cut-off)
+  - Bandwidth $= 316.23\,\text{MHz}$ (Passes target)
+  - Phase Margin $= 70.68^\circ$ (Passes target)
+* **Goal:** Increase $V_{\text{in}}$ so $V_{gs} - V_{th} \ge 0$ while maintaining Gain $> 20\,\text{dB}$, Bandwidth $> 1\,\text{MHz}$, and Phase Margin $> 60^\circ$.
+
+---
+
+### Step 3 & 4: Size and Performance Differences Analysis
+
+#### 1. **Transistor Width ($W$):**
+* **Observed Effect:** Increasing $W$ from $7.2\,\mu\text{m}$ (Run 2) to $8.0\,\mu\text{m}$ (Run 4/5) increases transconductance $g_m$, which boosts small-signal gain. However, higher $W$ draws more DC current, lowering $V_{ds} = V_{DD} - I_d R_1$.
+
+#### 2. **Transistor Length ($L$):**
+* **Observed Effect:** Increasing $L$ from $200\,\text{nm}$ (Run 1) to $250\,\text{nm}$ (Run 5) increases output resistance $r_o$ (mitigating channel-length modulation), raising gain from $20.185\,\text{dB}$ to $20.345\,\text{dB}$. Lowering $L$ increases bandwidth but reduces output resistance $r_o$.
+
+#### 3. **Load Resistance ($R_1$):**
+* **Observed Effect:** Higher $R_1$ ($72\,\text{k}\Omega - 75\,\text{k}\Omega$) increases small-signal load impedance, boosting gain, but drops DC drain voltage significantly. If $R_1$ is too large (Run 4, $75\,\text{k}\Omega$), $V_{ds}$ drops to $0.046\,\text{V} < V_{dsat}$, collapsing AC gain to $0.677\,\text{dB}$ (triode region).
+
+#### 4. **DC Bias Voltage ($V_{\text{in}}$):**
+* **Observed Effect:** Increasing $V_{\text{in}}$ from $0.460\,\text{V}$ to $0.510\,\text{V}$ shifts operation from cut-off towards triode. At $0.500\,\text{V}$ (Run 2), $V_{gs} - V_{th} = 0.008\,\text{V} > 0$, but gain dropped to $16.334\,\text{dB}$ because low $V_{ds}$ degraded $r_o$.
+
+---
+
+### Step 5: Optimization Strategy & Parameter Adjustments
+
+To achieve $V_{gs} - V_{th} \ge 0$ in saturation while meeting all performance targets:
+1. **DC Bias ($V_{\text{in}}$):** Increase $V_{\text{in}}$ slightly from $0.485\,\text{V}$ to $0.495\,\text{V}$ to ensure $V_{gs} > V_{th}$.
+2. **Load Resistor ($R_1$):** Decrease $R_1$ slightly from $68\,\text{k}\Omega$ to $62\,\text{k}\Omega$ to increase DC $V_{ds}$ ($V_{ds} = V_{DD} - I_d R_1$), preventing $M_1$ from entering triode when $V_{\text{in}}$ is increased.
+3. **Transistor Dimensions ($W$ and $L$):** Keep $L = 250\,\text{nm}$ for high output resistance $r_o$, and adjust $W$ slightly to $8.5\,\mu\text{m}$ to maintain high transconductance $g_m$.
+
+---
+
+According to the suggestion, I decide to change DC bias voltage Vin from 0.485V to 0.495V, decrease R1 from 68kOhm to 62kOhm, and change W of M1 from 8.0um to 8.5um with L kept at 250nm.
+'''
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 62kOhm
+M1 out in 0 0 nmos l=250nm w=8.5um
+Vin in 0 DC 0.495V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+'''
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 62kOhm
+M1 out in 0 0 nmos l=250nm w=8.5um
+Vin in 0 DC 0.495V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: vgs - vth value of m1: -0.0328, ac_gain is 20.839 dB, bandwidth is 316227764.7 Hz, phase margin is 67.25 degrees, DC operating point: m1: Id = 1.332e-05 A, Vgs = 0.495 V, Vth = 0.528 V, Vov = Vgs - Vth = -0.033 V, Vds = 0.974 V, Vdsat = 0.059 V, saturation margin Vds - Vdsat = 0.915 V, region = CUT-OFF (vgs < vth). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': True, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': False, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 16 | 2026-11-26 17:20:09 PKT ----------------------
+**Step 1: Detect parameter differences in provided netlists**
+Comparing the netlists across the 5 iterations:
+- **Amplifier NMOS Transistor (M1)**:
+  - Channel Length $L$: altered between $200\,\text{nm}$ and $250\,\text{nm}$.
+  - Channel Width $W$: altered between $7.2\,\mu\text{m}$ and $9.0\,\mu\text{m}$.
+- **Load Resistor ($R_1$)**: altered between $62\,\text{k}\Omega$ and $75\,\text{k}\Omega$.
+- **Input DC Bias Voltage ($V_{in}$)**: altered between $0.485\,\text{V}$ and $0.510\,\text{V}$.
+
+---
+
+**Step 2: Detect performance differences**
+- **Gain ($ac\_gain$)**: Ranges from $0.677\,\text{dB}$ (triode region) up to $21.632\,\text{dB}$ (weak inversion / subthreshold region).
+- **Bandwidth**: Ranges from $316.2\,\text{MHz}$ to $5011.8\,\text{MHz}$.
+- **Phase Margin**: Ranges from $66.58^\circ$ to $146.81^\circ$.
+- **DC Operating Region**:
+  - Higher DC bias ($0.51\,\text{V}$) with high $R_1$ ($75\,\text{k}\Omega$) drives M1 into **TRIODE** region ($V_{ds} = 0.046\,\text{V} < V_{dsat}$), collapsing gain to $0.677\,\text{dB}$.
+  - Moderate DC bias ($0.50\,\text{V}$, $L=200\,\text{nm}$) keeps M1 in **SATURATION** (Gain = $16.334\,\text{dB}$).
+  - Lower DC bias / larger channel length ($L=250\,\text{nm}$, $V_{in,DC} = 0.485\,\text{V} - 0.50\,\text{V}$) places M1 in subthreshold/weak inversion, achieving optimal $g_m/I_d$ ratio and high DC gain ($> 20\,\text{dB}$).
+
+---
+
+**Step 3: Analyze performance with target values**
+- **Target Requirements**: Gain $> 20\,\text{dB}$, Bandwidth $> 1,000,000\,\text{Hz}$ ($1\,\text{MHz}$), Phase Margin $> 60^\circ$.
+- **Results Comparison**:
+  - **Iteration 1**: Gain = $16.33\,\text{dB}$ (Fail), Bandwidth = $1000\,\text{MHz}$ (Pass), PM = $73.53^\circ$ (Pass).
+  - **Iteration 2**: Gain = $21.63\,\text{dB}$ (Pass), Bandwidth = $316.2\,\text{MHz}$ (Pass), PM = $66.58^\circ$ (Pass) $\rightarrow$ **All Pass**.
+  - **Iteration 3**: Gain = $0.68\,\text{dB}$ (Fail), Bandwidth = $5011.8\,\text{MHz}$ (Pass), PM = $146.81^\circ$ (Pass).
+  - **Iteration 4**: Gain = $20.35\,\text{dB}$ (Pass), Bandwidth = $316.2\,\text{MHz}$ (Pass), PM = $70.68^\circ$ (Pass) $\rightarrow$ **All Pass**.
+  - **Iteration 5**: Gain = $20.84\,\text{dB}$ (Pass), Bandwidth = $316.2\,\text{MHz}$ (Pass), PM = $67.25^\circ$ (Pass) $\rightarrow$ **All Pass**.
+
+---
+
+**Step 4: Analysis of Parameter and Performance Relationships**
+
+### Conclusion:
+
+According to previous results, I find that:
+
+- **Amplifier Transistor M1**:
+  - **Increasing L** of input transistor M1 can **increase** gain (due to higher output resistance $r_o$), **decrease** bandwidth (due to higher gate parasitics), **decrease** phase margin slightly, and **maintain** the valid input range when DC bias is appropriately scaled.
+  - **Increasing W** of input transistor M1 can **increase** gain (higher $g_m$), **decrease** bandwidth (higher parasitic capacitance), **decrease** phase margin slightly, and **decrease** the valid input range if increased excessively (as higher DC current pulls $V_{ds}$ down into triode).
+
+- **Load Resistor R1**:
+  - **Increasing R1** can **increase** gain ($A_v \approx -g_m R_1$), **decrease** bandwidth (larger $R_1 C_{out}$ time constant), **increase** phase margin, and **decrease** the valid input range (larger DC voltage drop across $R_1$ forces transistor into triode).
+
+- **Input DC Bias Voltage (Vin DC)**:
+  - **Increasing Vin DC bias** within the proper range can adjust transconductance; however, **excessively increasing Vin DC bias** forces M1 into the triode region, which drastically **decreases** gain, **increases** bandwidth (due to gain-bandwidth tradeoff in triode), and severely **decreases** the valid input range.
+### **Step 1: Detect $V_{gs} - V_{th}$ of Transistors**
+In the latest iteration (Iteration 5):
+* **Transistor $M_1$ (NMOS)**: 
+  * $V_{gs} = 0.495\,\text{V}$, $V_{th} = 0.528\,\text{V}$
+  * $V_{ov} = V_{gs} - V_{th} = -0.0328\,\text{V} < 0\,\text{V}$
+  * Operating Region: **CUT-OFF / Subthreshold**
+
+Since $M_1$ is an **NMOS** transistor, $V_{gs} = V_g - V_s = V_{in} - 0$. Because $V_{gs} - V_{th} < 0$, we must take measures to **increase $V_g$** ($V_{in}$ DC bias voltage) or decrease $V_{th}$ (by adjusting transistor dimensions) so that $V_{gs} - V_{th} > 0$, placing the transistor firmly into the **SATURATION** region.
+
+---
+
+### **Step 2: Detect Performance Target Status**
+* **Current Performance (Iteration 5)**:
+  * **Gain**: $20.839\,\text{dB}$ (Target: $> 20\,\text{dB}$) — **PASS**
+  * **Bandwidth**: $316.2\,\text{MHz}$ (Target: $> 1\,\text{MHz}$) — **PASS**
+  * **Phase Margin**: $67.25^\circ$ (Target: $> 60^\circ$) — **PASS**
+* **Issue**: Although all performance metrics pass, $M_1$ is operating in subthreshold ($V_{gs} - V_{th} < 0$). In Iteration 1, when $M_1$ was properly biased in strong saturation ($V_{gs} - V_{th} = 0.008\,\text{V} > 0$), the gain was only $16.334\,\text{dB}$, which failed the target ($> 20\,\text{dB}$).
+* **Goal**: Adjust parameters to achieve $V_{gs} - V_{th} > 0$ while maintaining Gain $> 20\,\text{dB}$, Bandwidth $> 1\,\text{MHz}$, and Phase Margin $> 60^\circ$.
+
+---
+
+### **Step 3: Analyze Impact of Individual Component Parameters**
+
+* **Transistor Width ($W$)**:
+  * Increasing $W$ increases transconductance $g_m \propto \sqrt{\frac{W}{L} I_d}$, which improves the AC voltage gain ($A_v \approx -g_m R_1$).
+  * However, larger $W$ increases drain current $I_d$, which increases the DC voltage drop across $R_1$, lowering $V_{ds}$ and risking pushing $M_1$ into the triode region. It also increases parasitic gate capacitance, slightly reducing bandwidth.
+
+* **Transistor Length ($L$)**:
+  * Increasing $L$ increases channel length modulation parameter $r_o \propto L$, boosting total output resistance $R_{out} = r_o \parallel R_1$ and raising AC gain.
+  * However, increasing $L$ increases $V_{th}$ slightly and increases gate capacitance ($C_{gg} \propto W \cdot L$), decreasing bandwidth.
+
+* **Aspect Ratio ($W/L$)**:
+  * Increasing $W/L$ enhances current drive and $g_m$ for a given overdrive voltage ($V_{gs} - V_{th}$).
+  * When modifying $L$, $W$ must be adjusted concurrently to maintain proper scaling.
+
+* **Load Resistor ($R_1$)**:
+  * Increasing $R_1$ increases the load resistance, directly scaling AC gain ($A_v \approx -g_m R_1$).
+  * However, higher $R_1$ increases the $R_1 C_{out}$ time constant, lowering bandwidth, and drops $V_{ds}$ lower (as seen in Iteration 3 where $R_1 = 75\,\text{k}\Omega$ forced $M_1$ into triode, collapsing gain to $0.677\,\text{dB}$).
+
+---
+
+### **Step 4: Performance Trends across Iterations**
+1. **Iteration 1 to 2 ($L: 200\,\text{nm} \to 250\,\text{nm}$, $W: 7.2\,\mu\text{m} \to 9.0\,\mu\text{m}$)**:
+   * Gain increased from $16.33\,\text{dB}$ to $21.63\,\text{dB}$ due to higher $r_o$ and $g_m$.
+   * $V_{th}$ increased from $0.492\,\text{V}$ to $0.530\,\text{V}$, pushing $V_{gs} - V_{th}$ below 0.
+2. **Iteration 3 ($V_{in}: 0.510\,\text{V}$, $R_1: 75\,\text{k}\Omega$)**:
+   * $V_{gs} - V_{th} = 0.016\,\text{V} > 0$, but high $R_1$ caused $V_{ds} = 0.046\,\text{V} < V_{dsat}$, driving $M_1$ into **TRIODE**, which collapsed gain to $0.677\,\text{dB}$.
+3. **Iteration 5 ($V_{in}: 0.495\,\text{V}$, $R_1: 62\,\text{k}\Omega$, $W: 8.5\,\mu\text{m}$, $L: 250\,\text{nm}$)**:
+   * Lowering $R_1$ restored saturation margin $V_{ds} - V_{dsat} = 0.915\,\text{V}$, but $V_{in} = 0.495\,\text{V}$ is slightly too low for $V_{th} = 0.528\,\text{V}$.
+
+---
+
+### **Step 5: Optimization Plan & Parameter Adjustment Suggestions**
+1. **Fix $V_{gs} - V_{th} < 0$**: Increase $V_{in}$ DC bias voltage from $0.495\,\text{V}$ to **$0.510\,\text{V}$** so that $V_{gs} = 0.510\,\text{V} > V_{th} \approx 0.495\,\text{V} - 0.500\,\text{V}$, ensuring $V_{gs} - V_{th} > 0$.
+2. **Prevent Triode Region**: When increasing $V_{in}$ to $0.510\,\text{V}$, decrease $R_1$ slightly from $62\,\text{k}\Omega$ to **$60\,\text{k}\Omega$** to prevent $V_{ds}$ from dropping below $V_{dsat}$.
+3. **Optimize $M_1$ Dimensions**: Set $L = 220\,\text{nm}$ and $W = 8.0\,\mu\text{m}$ ($W/L \approx 36.36$) to balance high transconductance $g_m$ and output resistance $r_o$, keeping gain above $20\,\text{dB}$ in strong saturation.
+
+---
+
+According to the suggestion, I decide to change Vin DC bias from 0.495V to 0.510V, change R1 from 62kOhm to 60kOhm, and change L of M1 from 250nm to 220nm and W of M1 from 8.5um to 8.0um.
+```spice
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 60kOhm
+M1 out in 0 0 nmos l=220nm w=8.0um
+Vin in 0 DC 0.510V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+```
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 60kOhm
+M1 out in 0 0 nmos l=220nm w=8.0um
+Vin in 0 DC 0.510V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: vgs - vth value of m1: -0.0030, ac_gain is 21.284 dB, bandwidth is 501187232.7 Hz, phase margin is 66.90 degrees, DC operating point: m1: Id = 2.280e-05 A, Vgs = 0.510 V, Vth = 0.513 V, Vov = Vgs - Vth = -0.003 V, Vds = 0.432 V, Vdsat = 0.069 V, saturation margin Vds - Vdsat = 0.363 V, region = CUT-OFF (vgs < vth). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': True, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': False, 'all_pass': False}
+
+---------------------- attempt 9 | iter = 17 | 2026-11-26 17:20:53 PKT ----------------------
+Here is the step-by-step analysis based on the provided previous simulation results:
+
+---
+
+### **Step 1: Detect Parameter Differences**
+Across the 5 simulation runs, the following parameters were varied:
+1. **Input Transistor (M1):** 
+   - Transistor Width $W$: varied between $8.0\,\mu\text{m}$ and $9.0\,\mu\text{m}$.
+   - Transistor Length $L$: varied between $200\,\text{nm}$ and $250\,\text{nm}$.
+2. **Load Resistor ($R_1$):** 
+   - Resistance value: varied between $60\,\text{k}\Omega$ and $75\,\text{k}\Omega$.
+3. **DC Bias Voltage ($V_{in}$):** 
+   - Input DC bias: varied between $0.485\,\text{V}$ and $0.510\,\text{V}$.
+
+---
+
+### **Step 2: Detect Performance Differences**
+- **AC Gain:** Ranged from $0.677\,\text{dB}$ (Run 2, triode region) up to $21.632\,\text{dB}$ (Run 1).
+- **Bandwidth:** Ranged from $316.23\,\text{MHz}$ ($3.16 \times 10^8\,\text{Hz}$) up to $5011.87\,\text{MHz}$ ($5.01 \times 10^9\,\text{Hz}$).
+- **Phase Margin:** Ranged from $66.58^\circ$ up to $146.81^\circ$.
+- **Operating Region:** M1 operates in subthreshold/saturation for Runs 1, 3, 4, 5 (high gain), but falls into the **triode region** in Run 2 ($V_{ds} < V_{dsat}$), causing gain collapse.
+
+---
+
+### **Step 3: Performance Analysis vs. Targets**
+- **Target Requirements:** Gain $> 20\,\text{dB}$, Bandwidth $> 1,000,000\,\text{Hz}$ ($1\,\text{MHz}$), Phase Margin $> 60^\circ$.
+- **Results:**
+  - **Run 1:** Gain = $21.63\,\text{dB}$ (Pass), BW = $3.16 \times 10^8\,\text{Hz}$ (Pass), PM = $66.58^\circ$ (Pass). **[PASSED]**
+  - **Run 2:** Gain = $0.677\,\text{dB}$ (Fail - Triode), BW = $5.01 \times 10^9\,\text{Hz}$ (Pass), PM = $146.81^\circ$ (Pass). **[FAILED]**
+  - **Run 3:** Gain = $20.35\,\text{dB}$ (Pass), BW = $3.16 \times 10^8\,\text{Hz}$ (Pass), PM = $70.68^\circ$ (Pass). **[PASSED]**
+  - **Run 4:** Gain = $20.84\,\text{dB}$ (Pass), BW = $3.16 \times 10^8\,\text{Hz}$ (Pass), PM = $67.25^\circ$ (Pass). **[PASSED]**
+  - **Run 5:** Gain = $21.28\,\text{dB}$ (Pass), BW = $5.01 \times 10^8\,\text{Hz}$ (Pass), PM = $66.90^\circ$ (Pass). **[PASSED]**
+
+---
+
+### **Step 4: Relationship Between Parameters and Performance**
+
+**Conclusions:**
+
+According to previous results, I find that:
+- **Increase W of M1 (Input Transistor)** can **increase** gain (increases $g_m$), **maintain/slightly decrease** bandwidth, **decrease** phase margin (due to increased parasitic capacitance), and **maintain** the valid input range (provided M1 remains in saturation).
+- **Decrease L of M1 (Input Transistor)** can **increase** gain and **increase** bandwidth (reduces gate capacitance and increases $f_T$).
+- **Increase R1 (Load Resistor)** can **increase** gain ($A_v \approx g_m R_1$), **decrease** bandwidth (lower pole frequency), but if set too high, it lowers $V_{ds}$ and pushes M1 into the triode region, which drastically **decreases** gain.
+- **Increase Vin DC bias** can **increase** gain when in subthreshold/saturation, but excessive bias pushes M1 into triode region, which **decreases** gain.
+Based on the circuit analysis and simulation history, here is the detailed step-by-step optimization guide for the Common-Source (CS) amplifier.
+
+---
+
+### **Step 1: Detect $V_{gs} - V_{th}$ and Correct Biasing**
+* **Transistor under test:** $M_1$ (NMOS Transistor)
+* **Current status (Run 5):** $V_{gs} - V_{th} = -0.003\text{ V}$ ($V_{gs} = 0.510\text{ V}, V_{th} = 0.513\text{ V}$) — operating in subthreshold/cut-off ($V_{gs} < V_{th}$).
+* **Transistor Details:** 
+  * Type: NMOS
+  * Size: $W = 8.0\,\mu\text{m}$, $L = 220\,\text{nm}$
+  * Bias: Gate DC Voltage $V_{in} = 0.510\text{ V}$, Source connected to Ground ($0\text{ V}$).
+* **Action Required:** For an NMOS transistor, $V_{gs} = V_g - V_s = V_{in} - 0$. To achieve $V_{gs} - V_{th} > 0$, we need to increase $V_g$ by raising the DC bias voltage $V_{in}$ to at least $0.525\text{ V}$. To ensure $M_1$ does not enter the triode region ($V_{ds} < V_{dsat}$ as seen in Run 2), we must simultaneously reduce the load resistance $R_1$ to keep $V_{ds}$ sufficiently high.
+
+---
+
+### **Step 2: Detect Performance Targets and Improvement Areas**
+* **Target Requirements:** 
+  * AC Gain $> 20.0\text{ dB}$
+  * Bandwidth $> 1\text{ MHz}$ ($1.0 \times 10^6\text{ Hz}$)
+  * Phase Margin $> 60.0^\circ$
+* **Current Performance (Run 5):** 
+  * AC Gain = $21.284\text{ dB}$ (Pass)
+  * Bandwidth = $501.19\text{ MHz}$ (Pass)
+  * Phase Margin = $66.90^\circ$ (Pass)
+* **Focus Area:** Although all AC performance targets are currently passing, $M_1$ is not properly biased in strong inversion saturation ($V_{gs} < V_{th}$). The primary goal is to shift $M_1$ into active saturation ($V_{gs} > V_{th}$ and $V_{ds} > V_{dsat}$) while maintaining Gain $> 20\text{ dB}$, Bandwidth $> 500\text{ MHz}$, and Phase Margin $> 65^\circ$.
+
+---
+
+### **Step 3: Size Parameter Differences Across Runs**
+Across previous iterations:
+* **$M_1$ Width ($W$):** Varied from $8.0\,\mu\text{m}$ to $9.0\,\mu\text{m}$.
+* **$M_1$ Length ($L$):** Varied from $200\,\text{nm}$ to $250\,\text{nm}$.
+* **Load Resistor ($R_1$):** Varied from $60\text{ k}\Omega$ to $75\text{ k}\Omega$.
+* **DC Bias ($V_{in}$):** Varied from $0.485\text{ V}$ to $0.510\text{ V}$.
+
+---
+
+### **Step 4: Relationship Between Parameters and Performance**
+
+1. **Width $W$ of $M_1$:**
+   * Increasing $W$ from $8.0\,\mu\text{m}$ to $9.0\,\mu\text{m}$ (Run 3 to Run 1) increased $g_m$ and boosted gain from $20.35\text{ dB}$ to $21.63\text{ dB}$, while phase margin decreased slightly from $70.68^\circ$ to $66.58^\circ$ due to increased gate capacitance.
+
+2. **Length $L$ of $M_1$:**
+   * Decreasing $L$ from $250\,\text{nm}$ to $220\,\text{nm}$ (Run 1/4 to Run 5) significantly improved bandwidth from $316.23\text{ MHz}$ to $501.19\text{ MHz}$ due to lower parasitic channel capacitances.
+
+3. **Load Resistance $R_1$:**
+   * Increasing $R_1$ increases low-frequency voltage gain ($A_v \approx -g_m R_1$), but if $R_1$ is too large ($75\text{ k}\Omega$ in Run 2), the drain voltage drops drastically ($V_{ds} = 0.046\text{ V}$), forcing $M_1$ into the triode region and causing gain to collapse to $0.677\text{ dB}$.
+   * Decreasing $R_1$ to $60\text{ k}\Omega$ (Run 5) restored saturation voltage headroom ($V_{ds} = 0.432\text{ V} > V_{dsat} = 0.069\text{ V}$).
+
+4. **Input DC Bias ($V_{in}$):**
+   * Increasing $V_{in}$ increases $V_{gs}$ and drain current $I_d$, raising transconductance $g_m$. However, excessive bias pulls $V_{ds}$ down toward ground, risking triode operation.
+
+---
+
+### **Step 5: Optimization Strategy & Parameter Adjustments**
+
+To bring $M_1$ into proper saturation ($V_{gs} > V_{th}$) while meeting all performance constraints:
+1. **Increase $V_{in}$** to $0.525\text{ V}$ so that $V_{gs} - V_{th} > 0\text{ V}$.
+2. **Decrease $R_1$** from $60\text{ k}\Omega$ to $50\text{ k}\Omega$ to accommodate the higher drain current and preserve $V_{ds}$ headroom above $V_{dsat}$.
+3. **Adjust $M_1$ dimensions proportionally:** Increase $W$ from $8.0\,\mu\text{m}$ to $9.0\,\mu\text{m}$ while maintaining $L = 220\,\text{nm}$ to boost transconductance $g_m$, guaranteeing gain $> 20\text{ dB}$ and bandwidth $> 450\text{ MHz}$.
+
+According to the suggestion, I decide to change W of M1 from 8.0um to 9.0um, L of M1 from 220nm to 220nm, R1 from 60kOhm to 50kOhm, and DC bias Vin from 0.510V to 0.525V.
+'''
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 50kOhm
+M1 out in 0 0 nmos l=220nm w=9.0um
+Vin in 0 DC 0.525V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+'''
+------------------------ result ------------------------
+.title Basic Amplifier
+.include '180nm_bulk.txt'
+Vdd vdd 0 1.8V
+R1 vdd out 50kOhm
+M1 out in 0 0 nmos l=220nm w=9.0um
+Vin in 0 DC 0.525V AC 1
+.op
+      .control
+        ac dec 10 1 10G
+        wrdata output/output_ac.dat out
+      .endc
+     .end
+Filtered output written to: output/vgscheck_output.txt
+Transistors below vth: No values found where vgs - vth < 0., ac_gain is 21.315 dB, bandwidth is 630957342.7 Hz, phase margin is 70.00 degrees, DC operating point: m1: Id = 3.002e-05 A, Vgs = 0.525 V, Vth = 0.516 V, Vov = Vgs - Vth = 0.009 V, Vds = 0.299 V, Vdsat = 0.073 V, saturation margin Vds - Vdsat = 0.226 V, region = SATURATION (correct for amplification). 
+targets: {'gain_dB': 20.0, 'bandwidth_Hz': 1000000.0, 'phase_margin_deg': 60.0}
+{'gain_pass': True, 'bandwidth_pass': True, 'phase_margin_pass': True, 'operating_point_pass': True, 'all_pass': True}
+
+######## opfb_batch1 attempt 9 finished 2026-11-26 17:21:32 PKT | converged=True after 17 iterations | cost of this attempt about $0.267 ########

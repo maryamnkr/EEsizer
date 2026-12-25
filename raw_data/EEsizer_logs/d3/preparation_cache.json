@@ -1,0 +1,26 @@
+{
+ "rload|gemini-3.5-flash-lite": {
+  "circuit": "rload",
+  "netlist": ".title Basic Amplifier\n.include '180nm_bulk.txt'\nVdd vdd 0 1.8V\nR1 vdd out 50kOhm\nM1 out in 0 0 nmos l=90nm w=1um\nVin in 0 DC 0.3V AC 1\n\n.op\n.end\n",
+  "sizing_question": "Modify the parameter in the netlist. I want the gain above 20dB, bandwidth above 1000000Hz, and phase margin bigger than 60 degree.",
+  "type_identified": "Based on the provided SPICE netlist, this circuit is a **Common-Source (CS) NMOS Amplifier** (specifically, a resistive-load common-source amplifier). \n\n### Circuit Breakdown:\n* **Active Device (`M1`):** An NMOS transistor configured as the amplifying device, with its source tied to ground (`0`) and gate connected to the input signal (`in`).\n* **Load (`R1`):** A passive drain resistor connected between the supply voltage (`vdd`) and the output node (`out`).\n* **Biasing:** \n  * `Vdd` provides the $1.8\\text{V}$ DC supply.\n  * `Vin` provides a DC bias of $0.3\\text{V}$ (likely placing the transistor in the saturation region) combined with an AC input of $1\\text{V}$ for small-signal analysis.",
+  "output_nodes": [
+   "out"
+  ],
+  "source_names": [
+   "Vin"
+  ]
+ },
+ "ota|gemini-3.1-flash-lite": {
+  "circuit": "ota",
+  "netlist": ".title Basic amp\n.include '180nm_bulk.txt'\nM3 out1 out1 vdd vdd pmos W=1u L=0.09u\nM4 out2 out1 vdd vdd pmos W=1u L=0.09u\nM1 out1 in1 midp 0 nmos W=1u L=0.09u\nM2 out2 in2 midp 0 nmos W=1u L=0.09u\nM5 midp bias 0 0 nmos W=1u L=0.09u\nM6 vdd out2 out 0 nmos W=1u L=0.09u\nM7 out bias 0 0 nmos W=1u L=0.09u\n\nvbias bias 0 DC 0.3\nvdd vdd 0 1.9\nVcm cm 0 DC 0.3\nEidp cm in1 diffin 0 1\nEidn cm in2 diffin 0 -1\nVid diffin 0 DC 0 AC 1 \n.op\n\n.end\n",
+  "sizing_question": "Modify the parameter in the netlist. I want the gain at 40dB, bandwidth at 1MHz, and phase margin bigger than 60 degrees.",
+  "type_identified": "Based on the netlist provided, the circuit is a **Two-Stage Operational Transconductance Amplifier (OTA)**, specifically a **Differential Pair with an Active Current Mirror Load followed by a Common-Source Output Stage**.\n\nHere is the breakdown of the circuit topology:\n\n### 1. First Stage: Differential Amplifier with Active Load\n*   **M1 and M2:** Form the differential input pair. Their sources are tied together at node `midp`.\n*   **M3 and M4:** Form a PMOS current mirror active load for the differential pair. M3 is diode-connected (`out1` tied to its gate), providing the active load, while M4 mirrors the current to the second stage.\n*   **M5:** Acts as the tail current source for the differential pair, biased by the `bias` voltage.\n\n### 2. Second Stage: Common-Source Amplifier\n*   **M6:** Acts as the common-source amplifying transistor. Its gate is driven by the output of the first stage (`out2`), and it drives the final output node `out`.\n*   **M7:** Acts as the active load (current source) for the second stage, also biased by the `bias` voltage.\n\n### Summary of Operation:\n*   The circuit converts a differential input voltage (`in1`, `in2`) into a single-ended output (`out`).\n*   The first stage provides differential-to-single-ended conversion and voltage gain.\n*   The second stage provides additional voltage gain and current driving capability.\n*   The use of `Eidp` and `Eidn` voltage-controlled voltage sources (VCVS) in your netlist suggests a testbench setup to convert a single-ended AC source (`Vid`) into a balanced differential signal to drive the inputs of the amplifier.\n\n**Classification:** Two-Stage CMOS Operational Transconductance Amplifier (OTA).",
+  "output_nodes": [
+   "out"
+  ],
+  "source_names": [
+   "Vid"
+  ]
+ }
+}

@@ -1,0 +1,3 @@
+batch,attempt,model,converged,iterations,final_gain_dB,final_bandwidth_Hz,final_phase_margin_deg,llm_calls,simulation_failures,control_block_restored,finished
+batch1,1,gemini-3.5-flash,True,3,19.452935615125803,630957342.7410746,71.04374606422948,9,0,0,2026-11-24 02:26:32 PKT
+batch1,2,gemini-3.5-flash,True,4,21.57868580582571,794328233.7410746,70.67758344265013,12,0,0,2026-11-24 21:30:58 PKT
